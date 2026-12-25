@@ -233,7 +233,7 @@
 	"site/src/demos-changelog/5.0.0/CheckRun.svelte": 321,
 	"site/src/demos-changelog/5.0.0/RuleExplorer.svelte": 240,
 	"site/src/demos/catalog.ts": 399,
-	"site/src/lib/changelog/model.ts": 331,
+	"site/src/lib/changelog/model.ts": 319,
 	"tools/skill-eval/agents.ts": 439,
 	"tools/skill-eval/cli.ts": 319,
 	"tools/skill-eval/measure.ts": 262,

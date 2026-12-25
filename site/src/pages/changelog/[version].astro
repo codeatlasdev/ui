@@ -2,8 +2,8 @@
 import { render } from "astro:content";
 import "~/styles/release-page.css";
 import { article, breadcrumbList, graph } from "@codeatlasdev/ui/seo";
-import { existsSync } from "node:fs";
 import ChangeList from "~/components/changelog/ChangeList.astro";
+import ChangesetList from "~/components/changelog/ChangesetList.astro";
 import Migrations from "~/components/changelog/Migrations.astro";
 import IssueLedger from "~/components/changelog/IssueLedger.astro";
 import type { ReleaseIssues } from "~/lib/changelog/issues";
@@ -16,6 +16,7 @@ import SiteFooter from "~/components/site/SiteFooter.astro";
 import Base from "~/layouts/Base.astro";
 import { loadChangelog } from "~/lib/changelog/load";
 import { llmsPath, releaseUrl } from "~/lib/changelog/model";
+import { majorOf, minorOf } from "~/lib/changelog/registry";
 import { releaseNav } from "~/lib/changelog/nav";
 import { NPM_URL, REPO_URL, SITE } from "../../../../packages/ui/src/cli/agent-guide.ts";
 import { inlineMd } from "~/lib/inline-md";
@@ -34,9 +35,9 @@ const { page, groups, entry, newer, older } = Astro.props;
 const Hero = SCENES[isScene(page.hero) ? page.hero : "generic"];
 const Body = entry && (await render(entry)).Content;
 
-// A major carries its migration list (`packages/ui/migrations/<major>.json`), the data `codeatlas-ui migrate` reads.
-const [, x] = /^(\d+)\.0\.0$/.exec(page.version) ?? [];
-const major = x && existsSync(`../packages/ui/migrations/${x}.json`) ? Number(x) : null;
+// What an update changes: the migration list of a major, or the entries a minor added to it.
+const major = majorOf(page.version);
+const minor = minorOf([page.version, ...page.carries]);
 
 // The issues the release closed (site/scripts/changelog-issues.ts), when that file exists for this version.
 const issueFiles = import.meta.glob<ReleaseIssues>("../../data/changelog-issues/*.json", { eager: true, import: "default" });
@@ -51,8 +52,10 @@ const toc = [
 	...(page.hasPost ? page.highlights.map((h) => ({ id: h.id, text: h.title, depth: 2 as const })) : []),
 	{ id: "upgrade", text: "Upgrade", depth: 2 as const },
 	...(major !== null ? [{ id: "migration", text: `From ${major - 1}.x`, depth: 2 as const }] : []),
+	...(minor ? [{ id: "migration", text: "What changes when you update", depth: 2 as const }] : []),
 	...(page.behaviour.length ? [{ id: "behaviour", text: "Behaviour changes", depth: 2 as const }] : []),
 	...(issues ? [{ id: "issues", text: `${issues.issues.length} issues closed`, depth: 2 as const }] : []),
+	...(!page.data && page.changelogMd ? [{ id: "changesets", text: "Every change", depth: 2 as const }] : []),
 	...(page.data ? [{ id: "all-changes", text: "All changes", depth: 2 as const }] : []),
 ];
 const url = releaseUrl(page.version);
@@ -113,17 +116,28 @@ const title = page.hasPost ? `${page.version}: ${page.headline}` : `${page.versi
 			<section aria-labelledby="upgrade" class="post__upgrade">
 				<h2 id="upgrade">Upgrade</h2>
 				<Install version={page.version} />
-				<p>Then run your checks. Moving between majors? Run this first.</p>
-				<CodeSnippet client:visible code="bunx @codeatlasdev/ui migrate --from <major> --to <major>" language="bash" />
-				<p>It lists
-					what to change, and agents get the same data from the MCP tool <code>get_migration</code>. The migration notes per major are in
-					<a href="/docs/getting-started/upgrading/">Upgrading</a>.</p>
+				{!minor && (
+					<>
+						<p>Then run your checks. Moving between majors? Run this first.</p>
+						<CodeSnippet client:visible code="bunx @codeatlasdev/ui migrate --from <major> --to <major>" language="bash" />
+						<p>It lists
+							what to change, and agents get the same data from the MCP tool <code>get_migration</code>. The migration notes per major are in
+							<a href="/docs/getting-started/upgrading/">Upgrading</a>.</p>
+					</>
+				)}
 			</section>
 
 			{major !== null && (
 				<section aria-labelledby="migration" class="post__migration">
 					<h2 id="migration">From {major - 1}.x: what changes on its own</h2>
 					<Migrations major={major} />
+				</section>
+			)}
+
+			{minor && (
+				<section aria-labelledby="migration" class="post__migration">
+					<h2 id="migration">What changes when you update</h2>
+					<Migrations {...minor} />
 				</section>
 			)}
 
@@ -147,10 +161,10 @@ const title = page.hasPost ? `${page.version}: ${page.headline}` : `${page.versi
 				</section>
 			)}
 
-			{!page.hasPost && page.changelogMd && (
-				<section aria-labelledby="changesets">
-					<h2 id="changesets">Changesets</h2>
-					<pre class="post__md">{page.changelogMd}</pre>
+			{!page.data && page.changelogMd && (
+				<section aria-labelledby="changesets" class="post__all">
+					<h2 id="changesets">Every change</h2>
+					<ChangesetList changelogMd={page.changelogMd} open={!page.hasPost} />
 				</section>
 			)}
 

@@ -1,0 +1,308 @@
+---
+version: 5.3.1
+carries: ["5.3.0"]
+date: "2026-12-24"
+headline: "An AI chat in your app, and phones that behave"
+lede: "5.3 adds a complete AI chat: it streams, shows its sources, asks before it acts and undoes. It fixes what the keyboard, Back and a finger did to a page on an iPhone and on Android. One line in the theme gives a softer look. And the checks your agent runs learned 28 rules, and say each problem once. No API was removed or renamed."
+hero: hero-5-3
+description: "@codeatlasdev/ui 5.3: a complete AI chat on the AG-UI protocol, phone keyboards and Back handled in every layer, the soft look, 28 new check and audit rules, numbers and dates read in the reader's locale, twenty new components, a shell that survives a crash, and Astro pages that send only what they use."
+highlights:
+  - id: chat
+    title: A whole AI chat for your app
+    summary: "Point it at your agent and you have the screen: streaming, sources, approvals, undo, history, and a floating window. No protocol package to install."
+  - id: phones
+    title: The keyboard, Back and the finger behave
+    summary: "On a phone the field you type in stays in view, Android's Back closes what is open at the first press, and drawers, sheets and toasts follow the finger."
+  - id: soft
+    title: A softer look, in one line
+    summary: "`look: \"soft\"` tells surfaces and controls apart by tone instead of lines. Your app keeps its look until you add the line."
+  - id: checks
+    title: The checks find more and say it once
+    summary: "28 new rules, one line per defect with its count, WebKit beside Chromium, and every static page with `--all`. New rules only report until 6.0."
+  - id: forms
+    title: Numbers, dates and errors the way people write them
+    summary: "`1.234,56` is read as a Brazilian writes it, dates follow the language of the app, and an error from your API lands on its field."
+  - id: lists
+    title: Tables and lists that keep up
+    summary: "Rows are real links, a failed page is asked for once and offers a retry, and data can refresh by itself while it matters."
+  - id: shell
+    title: An app that stays up
+    summary: "A screen that throws no longer blanks the app, the offline page tells whose fault it is, and Back never drops an unsaved edit."
+  - id: parts
+    title: Twenty new components
+    summary: "An organisation chart, a team pulse, a time player, mentions in any form, a save bar, a period stepper and more."
+  - id: light
+    title: An Astro page sends only what it uses
+    summary: "One component imported from the package root used to bring the whole library to every page of the site."
+  - id: agents
+    title: Less guessing for your agent
+    summary: "The command line prints the API of a component, writes a whole template, and recipes compile when pasted."
+headlineNumbers:
+  - value: "188"
+    label: Changes
+    note: "Changesets listed under 5.3.0 and 5.3.1 in the changelog. All of them are at the end of this page."
+  - value: "20"
+    label: New components
+    note: "Components documented at the 5.3.1 tag and not at the 5.2.1 tag, seven of them for the chat and its charts."
+  - value: "28"
+    label: New rules
+    note: "173 rules at the 5.3.1 tag against 145 at the 5.2.1 tag. They report and do not fail a run until 6.0."
+  - value: "1 press"
+    label: For Back to close a layer
+    note: "It took 2 on Android, on a Dialog, a Sheet and a Drawer, measured in Chromium 162 on an Android 15 simulator (#2867)."
+---
+import Section from "~/components/changelog/Section.astro";
+import Live from "~/components/changelog/Live.astro";
+import Bench from "~/components/changelog/Bench.astro";
+import Compare from "~/components/changelog/Compare.astro";
+import Fig from "~/components/changelog/Fig.astro";
+import Chat from "~/demos-changelog/5.3.1/Chat.svelte";
+import ChatSrc from "~/demos-changelog/5.3.1/Chat.svelte?raw";
+import Look from "~/demos-changelog/5.3.1/Look.svelte";
+import Numbers from "~/demos-changelog/5.3.1/Numbers.svelte";
+import NumbersSrc from "~/demos-changelog/5.3.1/Numbers.svelte?raw";
+import Crash from "~/demos-changelog/5.3.1/Crash.svelte";
+import CrashSrc from "~/demos-changelog/5.3.1/Crash.svelte?raw";
+import Parts from "~/demos-changelog/5.3.1/Parts.svelte";
+
+<Section id="chat" n={1} title="A whole AI chat for your app">
+
+5.0 gave you the pieces of a chat and left the hard part to you: the stream, the retry, the tool that must not run twice. This is the whole thing. Ask it for a refund and see what it does before it touches money.
+
+<Live title="A support chat" hint="Press &quot;Refund my broken lamp&quot;. Change the amount, approve it, then undo it." src={ChatSrc} minHeight={600} minHeightMobile={600}>
+  <Chat client:visible />
+</Live>
+
+It takes one line to point it at your server:
+
+```svelte
+<script lang="ts">
+  import { AgentChat, createAgentChat } from "@codeatlasdev/ui/chat";
+  const chat = createAgentChat({ agent: "/api/agent" });
+</script>
+
+<AgentChat {chat} title="Support" />
+```
+
+The server speaks [AG-UI](/docs/display/agent-chat/#the-server), an open protocol for agents, and you install no package for it. The rest is what people only notice when it is missing:
+
+<Fig id="chat-keeps" />
+
+There are three ways to put it on a screen. `AgentChat` is the page. `AgentWindow` is a button in the corner that opens a window, docks it to a side or fills a phone. `AskAgent` is an "Explain" beside a number that answers in a popover.
+
+- `defineChatTool` describes what the agent may do in the page: its input, what to show, whether to ask, how to undo.
+- Sources are numbered in the text and listed under the answer.
+- `openAgent({ prompt })` opens the window from any button, and `askContext` lets a person drag a row onto the chat.
+- `mockAgent` from `@codeatlasdev/ui/chat/testing` plays an agent in your tests, with no server. The demo above runs on it.
+
+The closed button costs about 4 kB. The thread list, the search and the picture viewer load when somebody uses them. The [chat page](/docs/display/agent-chat/) has the rest.
+
+</Section>
+
+<Section id="phones" n={2} title="The keyboard, Back and the finger behave">
+
+On a phone the keyboard takes half the screen, and each system moves the page in its own way to make room. We opened every layer of the library on an iPhone 17 and an Android 15 simulator, and fixed what we saw in the library, so your app gets it with no setup.
+
+<Fig id="phones-5-3" />
+
+The rest of the list, each one something a person would have cursed at:
+
+- The list of a `Combobox` or a `Select` takes the room the keyboard leaves. Its search field used to go off the top.
+- One tap outside closes a dialog while a field has the focus. The first tap only closed the keyboard.
+- Closing a dialog or a menu on an iPhone keeps the page where it was. It went to the top.
+- The first tap after a sheet is flicked away counts. On Android it was lost.
+- A double tap on the button that opens a dialog leaves it open. The second tap closed it.
+- A tapped button does not stay in its hover colour.
+- The status bar takes the colour of the bar or the page under it.
+- An app installed on an iPhone reaches the bottom of the screen.
+
+<Bench title="First tap lost after a sheet is flicked away" unit="of 12" rows={[{ label: "5.2.1", value: 12, display: "12 of 12" }, { label: "5.3.1", value: 0, display: "0 of 12", good: true }]} conditions="Chromium 162 on an Android 15 simulator, both builds in turns, 12 tries each (#2867). A real phone was not measured." />
+
+Long lists scroll lighter too. When 20 rows enter a list the browser restyles 20 elements, where it restyled 180.
+
+</Section>
+
+<Section id="soft" n={3} title="A softer look, in one line">
+
+Lines are the easy way to tell a card from a page and a button from a card. Put enough of them on a screen and it looks like a form from 2009. The soft look uses tone: a surface is a shade, a button is a deeper one, and ink marks what is selected.
+
+Both versions below are the same markup.
+
+<Compare id="look" beforeLabel="Without it" afterLabel="look: soft" caption="The same card. Press things: the difference is also in what a press does.">
+  <Look slot="before" look="off" client:visible />
+  <Look slot="after" look="on" client:visible />
+</Compare>
+
+```ts
+export const theme = { look: "soft" } satisfies ThemeOptions;
+```
+
+`init` writes this line for a new app. An app that updates keeps what it has. This site runs on it.
+
+The controls changed for everybody, and quietly: checkboxes, radios and switches have a filled well with a thin edge instead of a heavy frame, and the check draws itself. Changing between light and dark turns the whole page in one frame, where a button used to fade behind it.
+
+Some people cannot read text over a blur. `transparency` is the "reduce transparency" setting their system may not offer in a browser: it is saved, it applies before the first paint, and it follows the system until the person chooses.
+
+</Section>
+
+<Section id="checks" n={4} title="The checks find more and say it once">
+
+`codeatlas-ui audit` opens your pages and reports what a person would complain about. It was thorough and it repeated itself: one small button in a table of forty rows was forty findings.
+
+<Fig id="audit-5-3" />
+
+```bash
+bunx @codeatlasdev/ui audit --all --browser both
+```
+
+`--all` takes every static page of the app. `--browser both` runs it in WebKit too, the engine of Safari. `--setup` opens the dialogs and the modes that only exist after a click. A page whose components have no styles gets the import line to add.
+
+`check` reads the source, in milliseconds. It now knows more of what an agent gets wrong:
+
+| Rule | What it reports |
+|---|---|
+| `unnamed-control` | a button or a field with no name for a screen reader |
+| `fetch-in-effect` | data loaded by hand in an `$effect`, which asks for ever when it fails |
+| `mutate-in-effect` | a mutation started by an `$effect`, which runs again without end |
+| `unsafe-key` | a list keyed by a text that can repeat, which makes the screen disappear |
+| `hand-format` | money or a date put together by hand |
+| `type-error` | with `--types`, what `svelte-check` says about the files you touched |
+
+Four checks run when you name them with `--detectors`: `calm-colour` for colour that means nothing, `motion` for loops that never stop, `interaction-shift` for what jumps when you press something, and `scheme-flash` for a white frame in the dark theme.
+
+An update does not turn your build red. The new rules report and fail nothing until 6.0. Pass `--strict` when you want them to.
+
+</Section>
+
+<Section id="forms" n={5} title="Numbers, dates and errors the way people write them">
+
+A person in Brazil types `1.234,56`. The field stored 1.234, and nobody was told. With a `locale`, a `NumberField` now reads the marks of that language, and text that is not one number stays on screen with an error and stores nothing.
+
+<Live title="The same number, two languages" hint="Type 1.234,56 on the left and 1,234.56 on the right." src={NumbersSrc} minHeight={240} minHeightMobile={360}>
+  <Numbers client:visible />
+</Live>
+
+Cells of a `DataTable` and a `SpreadsheetGrid` read and copy numbers the same way.
+
+Dates follow the language of the app. Set it once with `setLocale` or `I18nProvider` and the calendars, the date fields and the time fields write it. An app that chose no language keeps the dates it had.
+
+When the server refuses a form, tell the form. The message goes to its field, the field takes the focus, and it clears when the person edits it:
+
+```ts
+const answer = await api.signUp(form.values);
+if (answer.taken) form.setErrors({ email: "This email is already in use." });
+```
+
+- `SaveBar` shows up when there is something to save, with Save, Discard and `Ctrl+S`.
+- `UnsavedGuard` lends its question to a drawer or a tab, so closing one asks before it drops the edits.
+- `MentionField` puts `@mentions` in any form and gives you the ids. It also inserts `{{variables}}`.
+- `EmailBuilder` has columns that stack on a phone, containers and safe HTML. `BlockEditor` edits blocks you already store, with images that upload and retry.
+- `CheckboxGroup` answers a press anywhere on the row.
+
+</Section>
+
+<Section id="lists" n={6} title="Tables and lists that keep up">
+
+`rowHref` makes each row of a `DataTable` a real link: a middle click opens a tab, and a screen reader hears a link.
+
+```svelte
+<DataTable {columns} {data} rowHref={(order) => `/orders/${order.id}`} />
+```
+
+A list that loads more as you scroll asked for a failed page again and again, as fast as the server could refuse. `FeedList` and `VirtualList` now ask once, show the error and offer a retry.
+
+Data can keep itself fresh while it matters, and what is on screen stays if one refresh fails:
+
+```ts
+import { every } from "@codeatlasdev/ui/resource/refresh";
+
+const order = createResource(loadOrder, {
+  refresh: every(5000, { while: (order) => order.status === "pending" }),
+});
+```
+
+- Every chart gives its numbers to a screen reader as a table, the heatmap and the gauge included.
+- `Progress expected={60}` says whether a value is ahead of its pace or behind it, in colour and in words.
+- `Kanban` stops at the height of the screen, and each column scrolls.
+- `TreeView` finds a branch as you type its name, and draws your own rows.
+- `Tabs` can stand on a side, and `Section` and `Card` have a header with a title, a count and actions.
+
+</Section>
+
+<Section id="shell" n={7} title="An app that stays up">
+
+One screen that threw an error while it drew took the whole app with it: a white page, no menu, no way back. Now the error stays where it happened.
+
+<Live title="A report that breaks" hint="Break the report, then press Try again." src={CrashSrc} minHeight={280} minHeightMobile={300}>
+  <Crash client:visible />
+</Live>
+
+`AppShellLayout` does this for every screen by itself. `CrashBoundary` does it for a part of one.
+
+A failing `load` used to answer 500 and leave no trace. `createErrorHandler` now logs the error with an id, and the error page shows that id so a person can send it to you.
+
+`OfflinePage` tells "you are offline" from "our server does not answer", waits, and comes back by itself.
+
+- With unsaved edits, Back asks and waits for the answer.
+- `releaseWatch({ autoApply })` takes a new version when nothing is typed, open or playing.
+- `AccountMenu` holds the person, the role, the theme and a sign out that asks first.
+- `<Toaster id>` sends a toast to one place. A second Toaster no longer shows every toast twice.
+- `navigationTransition(nav)` replaces a snippet of our own docs that froze the page.
+- The shell is mirrored in right-to-left languages.
+
+</Section>
+
+<Section id="parts" n={8} title="Twenty new components">
+
+Pick one and use it.
+
+<Live title="Six of the new ones" hint="In the organisation chart, drag a card onto its new manager, or press M on it." minHeight={540} minHeightMobile={620}>
+  <Parts client:visible />
+</Live>
+
+| Component | What it is for |
+|---|---|
+| [`OrgChart`](/docs/display/org-chart/) | who reports to whom, with search and moves by drag, button or key |
+| [`MoodCheckin`, `TeamPulse`](/docs/inputs/mood-checkin/) | how a team is doing, with the breakdown withheld when it would name somebody |
+| [`TimePlayer`](/docs/charts/time-player/) | plays a range of days over its volume |
+| [`MentionField`](/docs/inputs/mention-field/) | a comment with people in it |
+| [`SaveBar`](/docs/layout/save-bar/) | the unsaved changes bar |
+| [`PeriodStepper`](/docs/inputs/month-picker/) | the day, week, month or year before and after |
+| `InstallEntry` | "Install app" in a settings page, with the steps of this browser |
+| `ErrorActions` | the same "Report problem" on every error screen |
+| `VideoCover`, `VideoShortcuts`, `VideoAutoPause` | a cover, a list of keys and one player at a time for `VideoPlayer` |
+| `ChartCanvas` | your own ECharts option, with the theme and the accessible table |
+
+The other seven are the chat and the two pages above: `AgentChat`, `AgentWindow`, `AskAgent`, `ChatTurnView`, `ChatTrace`, `CrashBoundary` and `OfflinePage`.
+
+</Section>
+
+<Section id="light" n={9} title="An Astro page sends only what it uses">
+
+One line in one page, `import { CopyButton } from "@codeatlasdev/ui"` with `client:load`, sent the whole library to the browser. To every page of the site, the 404 included. `caUI()` now sends the file of that component.
+
+<Bench title="JavaScript a page sends for one CopyButton" unit="KB" rows={[{ label: "5.2.0", value: 407, note: "the whole library" }, { label: "The component and what it needs", value: 26, good: true }]} conditions="Compressed with gzip, the files a page imports at load, Astro 7.5.3 (#2771). The second value is a page with one small component in an island of its own, which is what an island from the package root now matches." />
+
+Nothing changes in your code. If your Astro site also carries styles it does not use, `caUI(theme, { styles: "used" })` links only those of the components a page imports.
+
+What 5.3 costs: on a page with an app shell, forms and a data table, about 9 kB more JavaScript and 4 kB more CSS, compressed.
+
+</Section>
+
+<Section id="agents" n={10} title="Less guessing for your agent">
+
+An agent that does not know a prop makes one up. Three things shorten that.
+
+```bash
+bunx @codeatlasdev/ui component DataTable
+bunx @codeatlasdev/ui template
+bunx @codeatlasdev/ui template <name> --write
+```
+
+The first prints the API of the version you installed, with no MCP server. The second lists the templates of this site, and the third writes one into your SvelteKit or Astro app, page included. Without `--write` it only says what it would do.
+
+Recipes compile when they are pasted, and each one names the files and packages it needs. Asking for `Input`, `PageHeader` or `ConfirmDialog`, names from other kits, answers with ours.
+
+`check` also hears an invented event and gives the real one: `onValueChange` on a `Select` is `onchange`.
+
+</Section>

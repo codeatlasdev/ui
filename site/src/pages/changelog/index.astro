@@ -14,15 +14,16 @@ import { parseChangelogMd, renderRelease } from "../../../functions/_lib/changel
 import { changelogBody } from "../../../functions/_lib/page";
 
 const { pages } = await loadChangelog();
-const [latest, ...rest] = pages;
-const posts = rest.filter((r) => r.hasPost);
+// The newest release with a post opens the page; a patch after it is the first of "All versions".
+const [latest, ...posts] = pages.filter((r) => r.hasPost);
+const carried = new Set(pages.flatMap((p) => p.carries));
 
 // The version list below the cards is the live one: the edge function (functions/changelog/index.ts) swaps everything
 // between the CHANGELOG markers for the releases GitHub lists right now, so a release cut after the last deploy shows
 // within a minute. What is built here is the same renderer over the checkout's CHANGELOG.md, correct as of the last
 // deploy and never relied on. Release bodies on GitHub close with the Special thanks section; the repo CHANGELOG does
 // not, so it is added here.
-const releases = parseChangelogMd(readFileSync("../packages/ui/CHANGELOG.md", "utf8")).map((r) => ({ ...r, body: `${r.body}\n\n${THANKS}` }));
+const releases = parseChangelogMd(readFileSync("../packages/ui/CHANGELOG.md", "utf8")).filter((r) => !carried.has(r.version)).map((r) => ({ ...r, body: `${r.body}\n\n${THANKS}` }));
 const body = changelogBody(releases.map((r) => renderRelease(r)), { stale: false, fallback: true, pages: new Set(pages.map((p) => p.version)) });
 
 const jsonLd = graph(breadcrumbList([{ name: "CodeAtlas UI", href: `${SITE}/` }, { name: "Changelog", href: `${SITE}/changelog/` }]));

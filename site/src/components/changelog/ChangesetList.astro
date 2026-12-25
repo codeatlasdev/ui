@@ -1,0 +1,98 @@
+---
+// Every changeset of a release, grouped by what a reader looks for: the text each change was written with, as HTML.
+// A group is a real <details>, so the list works with no JavaScript and a release of 200 changes stays short.
+import { groupChangesets } from "~/lib/changelog/changesets";
+import { renderMarkdown } from "../../../functions/_lib/changelog";
+import { issueUrl } from "~/lib/changelog/model";
+
+interface Props {
+	changelogMd: string;
+	/** Open the groups at load (a release with no post has nothing else to read). */
+	open?: boolean;
+}
+const { changelogMd, open = false } = Astro.props;
+const groups = groupChangesets(changelogMd);
+/** `(#2571, #2829)` in a text is two links. */
+const html = (text: string) =>
+	renderMarkdown(text.replace(/(?<![\w[`])#(\d{2,5})\b/g, (_, n: string) => `[#${n}](${issueUrl(Number(n))})`));
+---
+<div class="csl">
+	{groups.map((g) => (
+		<details class="csl__group" open={open || groups.length === 1}>
+			<summary><span>{g.label}</span> <span class="csl__count">{g.changes.length}</span></summary>
+			<ul class="csl__list">
+				{g.changes.map((c) => (
+					<li class="csl__item">
+						<span class="csl__kind" data-kind={c.kind}>{c.kind === "feat" ? "new" : "fix"}</span>
+						<div class="csl__text" set:html={html(c.text)} />
+					</li>
+				))}
+			</ul>
+		</details>
+	))}
+</div>
+
+<style is:global>
+	.csl {
+		margin: var(--ca-space-4) 0;
+		border-block-end: var(--ca-border-width) solid var(--ca-outline-subtle);
+	}
+	.csl > .csl__group {
+		margin: 0;
+		border-block-start: var(--ca-border-width) solid var(--ca-outline-subtle);
+	}
+	.csl__group > summary {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--ca-space-3);
+		min-block-size: var(--ca-touch-target);
+		padding-inline: 0;
+		font-weight: var(--ca-font-weight-semibold);
+	}
+	.csl__count {
+		color: var(--ca-text-secondary);
+		font-family: var(--ca-font-mono);
+		font-variant-numeric: tabular-nums;
+	}
+	.csl .csl__list {
+		margin: 0;
+		padding: 0 0 var(--ca-space-3);
+		list-style: none;
+	}
+	.csl__item {
+		display: grid;
+		grid-template-columns: 3rem minmax(0, 1fr);
+		gap: var(--ca-space-3);
+		align-items: baseline;
+		margin: 0;
+		padding-block: var(--ca-space-3);
+		border-block-start: var(--ca-border-width) solid var(--ca-outline-subtle);
+		font-size: var(--ca-font-size-body2);
+	}
+	.csl__kind {
+		color: var(--ca-text-secondary);
+		font-family: var(--ca-font-mono);
+		font-size: var(--ca-font-size-caption);
+	}
+	.csl__kind[data-kind="feat"] {
+		color: var(--ca-brand-text);
+	}
+	.csl__text {
+		min-inline-size: 0;
+		max-inline-size: 72ch;
+		overflow-wrap: anywhere;
+	}
+	.csl__text > :first-child {
+		margin-block-start: 0;
+	}
+	.csl__text > :last-child {
+		margin-block-end: 0;
+	}
+	@media (max-width: 599.98px) {
+		.csl__item {
+			grid-template-columns: minmax(0, 1fr);
+			gap: var(--ca-space-1);
+		}
+	}
+</style>

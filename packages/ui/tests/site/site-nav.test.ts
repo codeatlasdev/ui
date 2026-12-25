@@ -12,6 +12,7 @@ const SRC = join(import.meta.dir, "../../../../site/src");
 function pageOf(href: string): string | undefined {
 	const path = href.replace(/^\/|\/$/g, "");
 	const doc = path === "docs" ? "index" : path.replace(/^docs\//, "");
+	const release = /^(?:changelog\/(.+)|llms\/changelog\/(.+)\.txt)$/.exec(path);
 	return [
 		`pages/${path}.astro`,
 		`pages/${path}/index.astro`,
@@ -19,6 +20,7 @@ function pageOf(href: string): string | undefined {
 		...(path.startsWith("docs")
 			? [`content/docs/${doc}.mdx`, `content/docs/${doc}/index.mdx`]
 			: []),
+		...(release ? [`content/changelog/${release[1] ?? release[2]}.mdx`] : []),
 	].find((f) => existsSync(join(SRC, f)));
 }
 

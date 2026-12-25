@@ -1,0 +1,56 @@
+---
+// The audit in 5.3: one defect said once, and three things on a page that no rule named before.
+import Panel from "../Panel.astro";
+import Strip from "../Strip.astro";
+---
+<Strip label="Four screens the audit reads: a repeated defect reported once with its count, text drawn over text, two scrollbars side by side, and a loader that never ends">
+	<Panel title="One defect, one line." h={170}>
+		<Fragment slot="art">
+			<rect x="16" y="16" width="168" height="138" rx="12" class="p-paper" />
+			{[0, 1, 2].flatMap((r) => [0, 1, 2, 3].map((c) => (
+				<g><rect x={30 + c * 36} y={30 + r * 24} width="30" height="18" rx="5" class="p-tone" /><circle cx={56 + c * 36} cy={33 + r * 24} r="3.5" class="p-bad" /></g>
+			)))}
+			<rect x="30" y="112" width="138" height="28" rx="8" class="p-badtint" />
+			<rect x="40" y="123" width="80" height="6" rx="3" class="p-ink" />
+			<text x="158" y="130" class="cs-mono cs-strong cs-end">×12</text>
+		</Fragment>
+		Twelve small targets are one finding with a count, at every width where it shows.
+	</Panel>
+	<Panel title="Text over text." h={170}>
+		<Fragment slot="art">
+			<rect x="16" y="16" width="168" height="138" rx="12" class="p-paper" />
+			<rect x="32" y="34" width="70" height="8" rx="4" class="p-ink" />
+			<rect x="32" y="66" width="104" height="9" rx="4.5" class="p-ink" />
+			<rect x="82" y="70" width="84" height="9" rx="4.5" class="p-accent" />
+			<rect x="76" y="58" width="66" height="28" rx="6" class="p-stroke p-stroke--bad" />
+			<rect x="32" y="104" width="124" height="6" rx="3" class="p-tone2" /><rect x="32" y="117" width="92" height="6" rx="3" class="p-tone2" />
+		</Fragment>
+		Two pieces of text, or a button under a floating one, drawn on the same place.
+	</Panel>
+	<Panel title="Two scrollbars." h={170}>
+		<Fragment slot="art">
+			<rect x="16" y="16" width="168" height="138" rx="12" class="p-paper" />
+			{[34, 54, 74, 94, 114].map((y) => <rect x="32" y={y} width="104" height="10" rx="5" class="p-tone" />)}
+			<rect x="150" y="28" width="7" height="114" rx="3.5" class="p-tone" /><rect x="150" y="28" width="7" height="44" rx="3.5" class="p-bad" />
+			<rect x="166" y="28" width="7" height="114" rx="3.5" class="p-tone" /><rect x="166" y="60" width="7" height="60" rx="3.5" class="p-bad" />
+		</Fragment>
+		Or a page that scrolls with nothing below, or a column that leaves a screen empty.
+	</Panel>
+	<Panel title="A load that never ends." h={170}>
+		<Fragment slot="art">
+			<rect x="16" y="16" width="168" height="138" rx="12" class="p-paper" />
+			<rect x="32" y="34" width="60" height="8" rx="4" class="p-tone2" />
+			<circle cx="100" cy="86" r="20" class="p-edge" />
+			<path d="M100 66a20 20 0 0 1 20 20" class="p-stroke p-stroke--bad au-spin" />
+			<text x="100" y="130" class="cs-mono cs-mid">GET /orders ×48</text>
+		</Fragment>
+		A spinner still there after the page settled, and the same request sent in a loop.
+	</Panel>
+</Strip>
+
+<style is:global>
+	@media (prefers-reduced-motion: no-preference) {
+		.au-spin { transform-box: fill-box; transform-origin: left bottom; animation: au-spin 1.1s linear 4 both; }
+	}
+	@keyframes au-spin { to { rotate: 360deg; } }
+</style>

@@ -1,11 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import { issueOf, previousTag } from "../../../../site/scripts/changelog-data.ts";
+import { countsOf } from "../../../../site/src/lib/changelog/counts.ts";
 import { fallbackHighlights, mergeReleases } from "../../../../site/src/lib/changelog/merge.ts";
 import {
 	AREA_OVERRIDES,
 	areaOf,
 	cmpVersionDesc,
-	countsOf,
 	groupByArea,
 	parseSubject,
 	type ReleaseData,

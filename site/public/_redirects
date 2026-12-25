@@ -2,6 +2,11 @@
 /landing-embed/app/ /templates/ 301
 /gallery/page-landing-mobile-app/ /templates/ 301
 
+# 5.3.0 was tagged and never published: 5.3.1 carries it.
+/changelog/5.3.0 /changelog/5.3.1/ 301
+/changelog/5.3.0/ /changelog/5.3.1/ 301
+/llms/changelog/5.3.0.txt /llms/changelog/5.3.1.txt 301
+
 # Addresses a person guesses. Only ones no page answers: a redirect would hide it (tests/site/site-nav.test.ts).
 /components /gallery/ 301
 /components/ /gallery/ 301
