@@ -26,11 +26,14 @@ export function setRouter(next: Router | null): void {
 	router = next;
 }
 
-/** True for a click the app should route itself: primary button, no modifier key. */
+/** True for a primary click with no modifier key, whether or not a router already took it. */
+export function isUnmodifiedClick(e: MouseEvent): boolean {
+	return e.button === 0 && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
+}
+
+/** True for a click the app should route itself: primary button, no modifier key, and nothing took it yet. */
 export function isPlainClick(e: MouseEvent): boolean {
-	return (
-		!e.defaultPrevented && e.button === 0 && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
-	);
+	return !e.defaultPrevented && isUnmodifiedClick(e);
 }
 
 /**

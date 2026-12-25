@@ -13,7 +13,7 @@
   import { useMessages } from '../../i18n/state.svelte.js';
   import { appShell } from '../../i18n/groups/appShell.js';
   import NavModuleBadge from './NavModuleBadge.svelte';
-  import { isPlainClick, routeLink } from '../../utils/route-link.js';
+  import { isUnmodifiedClick, routeLink } from '../../utils/route-link.js';
   import { capCount } from './count.js';
   import { findActiveHrefIndex, moduleName, startsGroup, warnToneLabel, type NavMoreGroup, type NavMoreRow, type NavMoreSheetProps } from './types.js';
   const t = useMessages(appShell);
@@ -71,9 +71,12 @@
     for (const row of allRows) if (hasBadge(row)) warnToneLabel('NavMoreRow', row);
   });
 
-  /** A plain click on an internal row goes to the app's router and closes the sheet; a new-tab or modified click is the browser's. */
+  /**
+   * An unmodified click on an internal row always closes the sheet, but is routed only when nothing has taken it yet: the
+   * open sheet is in `<body>`, so SvelteKit's listener on `<html>` runs first. Any other click is the browser's.
+   */
   function go(e: MouseEvent, row: NavMoreRow) {
-    if (row.external || !isPlainClick(e)) return;
+    if (row.external || !isUnmodifiedClick(e)) return;
     routeLink(e, onNavigate, 'link');
     close();
   }

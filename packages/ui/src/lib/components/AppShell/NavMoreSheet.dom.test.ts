@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { afterEach, beforeEach, describe, expect, it, mock } from "bun:test";
 import {
 	byRole,
 	checkA11y,
@@ -7,6 +7,7 @@ import {
 	render,
 	until,
 } from "../../../../tests/_helpers/dom-layer/render.svelte.ts";
+import { setRouter } from "../../utils/route-link.ts";
 import NavMoreSheet from "./NavMoreSheet.svelte";
 import type { NavMoreSheetProps } from "./types.js";
 
@@ -66,5 +67,106 @@ describe("NavMoreSheet search (#2529)", () => {
 		await until(() => sheet.textContent?.includes("Leads"));
 		expect(sheet.dataset.state).toBe("open");
 		expect(await checkA11y(document.body)).toHaveNoViolations();
+	});
+});
+
+// The sheet's <dialog> is moved to <body>, outside the app's mount target, so a row's handler runs on `document`: after a
+// router that listens on <html>, as SvelteKit does. That click arrives already prevented.
+describe("NavMoreSheet rows (#2899)", () => {
+	const html = document.documentElement;
+	const routedByKit = mock();
+	/** SvelteKit's link listener: takes an unmodified primary click on a link without a foreign `target`. */
+	const kit = (e: MouseEvent) => {
+		const a = (e.target as Element).closest<HTMLAnchorElement>("a[href]");
+		if (!a || (a.target && a.target !== "_self")) return;
+		if (e.defaultPrevented || e.button !== 0) return;
+		if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+		e.preventDefault();
+		routedByKit(a.getAttribute("href"));
+	};
+	/** An app that keeps every click for itself, the modified ones too. */
+	const prevent = (e: Event) => e.preventDefault();
+	const navigate = mock();
+	beforeEach(() => {
+		// On `window` it runs last: it stops happy-dom from following a link nothing took.
+		window.addEventListener("click", prevent);
+		setRouter({ navigate });
+	});
+	afterEach(() => {
+		window.removeEventListener("click", prevent);
+		html.removeEventListener("click", kit);
+		html.removeEventListener("click", prevent);
+		setRouter(null);
+		navigate.mockClear();
+		routedByKit.mockClear();
+	});
+
+	const groups = [
+		{
+			rows: [
+				{ label: "Leads", href: "/leads" },
+				{ label: "Status", href: "/status", external: true },
+			],
+		},
+	];
+	async function clickRow(label: string, init: MouseEventInit = {}, onNavigate?: () => void) {
+		const close = mock();
+		render(NavMoreSheet, { ...props, groups, close, onNavigate });
+		const sheet = await until(() => document.querySelector<HTMLElement>("dialog[open]"));
+		byRole(sheet, "link", { name: label }).dispatchEvent(
+			new MouseEvent("click", { bubbles: true, cancelable: true, button: 0, ...init })
+		);
+		return close;
+	}
+
+	it.each(["onNavigate", "setRouter"])(
+		"a click Kit took closes once, %s not called",
+		async (router) => {
+			html.addEventListener("click", kit);
+			const onNavigate = router === "onNavigate" ? mock() : undefined;
+			const close = await clickRow("Leads", {}, onNavigate);
+			expect(routedByKit.mock.calls).toEqual([["/leads"]]);
+			expect(close).toHaveBeenCalledTimes(1);
+			expect(navigate).not.toHaveBeenCalled();
+			if (onNavigate) expect(onNavigate).not.toHaveBeenCalled();
+		}
+	);
+
+	it("a click nothing took is routed once and closes once", async () => {
+		const onNavigate = mock();
+		expect(await clickRow("Leads", {}, onNavigate)).toHaveBeenCalledTimes(1);
+		expect(onNavigate.mock.calls).toEqual([["/leads", "link"]]);
+		expect(navigate).not.toHaveBeenCalled();
+	});
+
+	it("without onNavigate a click goes to setRouter's router", async () => {
+		expect(await clickRow("Leads")).toHaveBeenCalledTimes(1);
+		expect(navigate.mock.calls).toEqual([["/leads"]]);
+	});
+
+	describe.each([false, true])("prevented: %p", (prevented) => {
+		beforeEach(() => {
+			if (prevented) html.addEventListener("click", prevent);
+		});
+
+		it.each([
+			["ctrl", { ctrlKey: true }],
+			["meta", { metaKey: true }],
+			["shift", { shiftKey: true }],
+			["alt", { altKey: true }],
+			["middle button", { button: 1 }],
+		])("%s click: open, no calls", async (_name, init) => {
+			const onNavigate = mock();
+			expect(await clickRow("Leads", init, onNavigate)).not.toHaveBeenCalled();
+			expect(onNavigate).not.toHaveBeenCalled();
+			expect(navigate).not.toHaveBeenCalled();
+		});
+
+		it("external row: open, no calls", async () => {
+			const onNavigate = mock();
+			expect(await clickRow("Status", {}, onNavigate)).not.toHaveBeenCalled();
+			expect(onNavigate).not.toHaveBeenCalled();
+			expect(navigate).not.toHaveBeenCalled();
+		});
 	});
 });
