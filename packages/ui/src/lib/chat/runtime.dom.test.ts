@@ -360,4 +360,24 @@ describe("createAgentChat", () => {
 		expect(parsePartial('{"a":1,"b"')).toEqual({ a: 1 });
 		expect(parsePartial('{"a":[1,2,')).toEqual({ a: [1, 2] });
 	});
+
+	it("releases a tool that ignores its signal when its time is up", async () => {
+		let reason: unknown;
+		const slow = defineChatTool({
+			name: "slow",
+			timeoutMs: 5,
+			execute: (_, { signal }) => {
+				signal.addEventListener("abort", () => (reason = signal.reason));
+				return new Promise(() => {});
+			},
+		});
+		const chat = createAgentChat({
+			agent: mockAgent({ "*": [callTool("slow"), say("sorry")] }),
+			tools: [slow],
+		});
+		chat.send("q");
+		await settled(chat);
+		expect(chat.messages.find((m) => m.role === "tool")?.error).toBe("The tool did not respond");
+		expect(reason).toBeInstanceOf(Error);
+	});
 });

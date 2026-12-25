@@ -16,20 +16,23 @@ function result(t: Thread, callId: string, content: string, error?: string) {
 async function limited(tool: ChatTool, input: unknown, toolCallId: string, signal: AbortSignal) {
 	const limit = tool.timeoutMs ?? 30_000;
 	const own = new AbortController();
-	const stop = () => own.abort(signal.reason);
-	signal.addEventListener("abort", stop, { once: true });
-	const timer = limit > 0 ? setTimeout(() => own.abort("timeout"), limit) : undefined;
 	const cut = Promise.withResolvers<never>();
-	own.signal.addEventListener("abort", () => cut.reject(own.signal.reason), { once: true });
+	// Released first: a tool that ends on its signal would answer with its own error.
+	const end = (reason: unknown) => {
+		cut.reject(reason);
+		own.abort(reason);
+	};
+	const stop = () => end(signal.reason);
+	signal.addEventListener("abort", stop);
+	const timer = limit > 0 && setTimeout(end, limit, new Error("The tool did not respond"));
 	try {
 		// A tool that ignores its signal is still released.
-		const run = Promise.resolve(tool.execute?.(input, { signal: own.signal, toolCallId }));
-		return await Promise.race([run, cut.promise]);
-	} catch (error) {
-		if (own.signal.reason === "timeout") throw new Error("The tool did not respond");
-		throw error;
+		return await Promise.race([
+			tool.execute?.(input, { signal: own.signal, toolCallId }),
+			cut.promise,
+		]);
 	} finally {
-		clearTimeout(timer);
+		clearTimeout(timer || undefined);
 		signal.removeEventListener("abort", stop);
 	}
 }

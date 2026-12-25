@@ -3,7 +3,7 @@
 /** What `Debounced` and `Throttled` share: `current` follows `source()` through `schedule`. */
 abstract class Timed<T> {
 	#value = $state.raw<T>() as T;
-	#timer: ReturnType<typeof setTimeout> | undefined;
+	protected timer: ReturnType<typeof setTimeout> | undefined;
 
 	protected constructor(
 		protected readonly source: () => T,
@@ -19,19 +19,11 @@ abstract class Timed<T> {
 			}
 			this.follow(next);
 		});
-		$effect(() => () => clearTimeout(this.#timer));
+		$effect(() => () => clearTimeout(this.timer));
 	}
 
 	/** Decides when `next` becomes `current`. */
 	protected abstract follow(next: T): void;
-
-	protected get timer() {
-		return this.#timer;
-	}
-
-	protected set timer(t: ReturnType<typeof setTimeout> | undefined) {
-		this.#timer = t;
-	}
 
 	protected commit(next: T): void {
 		this.#value = next;
@@ -44,8 +36,8 @@ abstract class Timed<T> {
 
 	/** Drops the change that is waiting. */
 	cancel(): void {
-		clearTimeout(this.#timer);
-		this.#timer = undefined;
+		clearTimeout(this.timer);
+		this.timer = undefined;
 	}
 
 	/** Sets `current` now and drops the change that is waiting. */
@@ -94,15 +86,12 @@ export class Throttled<T> extends Timed<T> {
 		}
 		this.#pending = { value: next };
 		if (this.timer !== undefined) return;
-		this.timer = setTimeout(
-			() => {
-				this.timer = undefined;
-				this.#last = Date.now();
-				if (this.#pending) this.commit(this.#pending.value);
-				this.#pending = undefined;
-			},
-			Math.max(wait, 0)
-		);
+		this.timer = setTimeout(() => {
+			this.timer = undefined;
+			this.#last = Date.now();
+			if (this.#pending) this.commit(this.#pending.value);
+			this.#pending = undefined;
+		}, wait);
 	}
 
 	override cancel(): void {

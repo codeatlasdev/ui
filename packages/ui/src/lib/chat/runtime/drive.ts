@@ -140,5 +140,5 @@ export function retryThread(rt: Runtime, t: Thread) {
 		if (t.messages[i]?.role === "tool" && !t.messages[i]?.error) keep = i;
 	t.messages.length = keep + 1;
 	closeCalls(t.messages, "interrupted");
-	void drive(rt, t, run.questionId, { context: run.context, resume: run.resume?.slice() });
+	void drive(rt, t, run.questionId, { context: run.context, resume: run.resume });
 }

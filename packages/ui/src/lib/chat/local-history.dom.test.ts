@@ -136,7 +136,7 @@ describe("localChatHistory and the signed-in person", () => {
 		expect((await h.load("main", { signal }))?.messages?.[0]?.id).toBe("old");
 	});
 
-	it("does not write a visitor's open thread over one with the same id", async () => {
+	it("opens the person's own thread of the app's id after a visitor used it", async () => {
 		startSession("ana");
 		const h = localChatHistory("k");
 		await h.save(thread("main", "old"));
@@ -149,10 +149,14 @@ describe("localChatHistory and the signed-in person", () => {
 		chat.send("visitor");
 		await until(() => chat.status === "ready" && chat.turns.length === 1);
 		startSession("ana");
+		await until(() => chat.turns[0]?.question?.content === "old");
 		chat.send("next");
-		await until(() => chat.status === "ready" && chat.turns.length > 0);
-		await until(() => chat.threads.length === 3);
-		expect(chat.threads.map((t) => t.title).sort()).toEqual(["next", "old", "visitor"]);
+		await until(() => chat.status === "ready" && chat.turns.length === 2);
+		await until(() => chat.threads.length === 2);
+		expect([chat.threadId, chat.threads.map((t) => t.title).sort()]).toEqual([
+			"main",
+			["old", "visitor"],
+		]);
 		chat.destroy();
 	});
 });

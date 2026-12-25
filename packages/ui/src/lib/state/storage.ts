@@ -69,38 +69,27 @@ export interface SessionPointer {
 	at: number;
 }
 
-/** The pointer of a page whose storage is blocked. */
-let here: SessionPointer | null | undefined;
-
-/** Remembers who is signed in on this device, `null` for nobody. */
-export function writePointer(p: SessionPointer | null): void {
-	here = p;
-	const store = area("local");
-	try {
-		if (p) store?.setItem(SESSION_KEY, JSON.stringify(p));
-		else store?.removeItem(SESSION_KEY);
-	} catch {}
-}
+const stored = () => area("local")?.getItem(SESSION_KEY);
 
 /** Who `startSession` last said is signed in on this device; `null` after `endSession` or without sessions. */
 export function readPointer(): SessionPointer | null {
 	try {
-		const store = area("local");
 		// Nothing stored is `null`, which parses to `null`.
-		const p = store
-			? (JSON.parse(store.getItem(SESSION_KEY) as string) as SessionPointer | null)
-			: here;
-		return typeof p?.u === "string" && p.at >= 0 ? p : null;
+		const p = JSON.parse(stored() as string) as SessionPointer | null;
+		return p?.u && p.at >= 0 ? p : null;
 	} catch {
 		return null;
 	}
 }
 
-/** Who is signed in, `undefined` without sessions. `at` is 0 when `restoreUser` found the session too old. */
-export const signedIn = (): string | undefined => {
-	const p = readPointer();
-	return p?.at ? p.u : undefined;
-};
+/** What this page knows about the stored `raw`: its session is too old, or another one could not be written. */
+let known: { raw?: string | null; user?: string } = { raw: "" };
+/** `user` is signed in for this page until the storage says something new. Other tabs are told nothing. */
+export const assume = (user?: string): void => void (known = { raw: stored(), user });
+
+/** Who is signed in, `undefined` without sessions. */
+export const signedIn = (): string | undefined =>
+	known.raw === stored() ? known.user : readPointer()?.u;
 
 /** `key` for the person signed in; `key` itself without sessions. */
 export const personKey = (key: string): string => {
@@ -127,9 +116,9 @@ let draftClears = 0;
  */
 export const draftStamp = (): string => `${draftClears}:${readPointer()?.u}`;
 
-export function removeChatDrafts(): void {
+export function removeChatDrafts(of = ""): void {
 	draftClears++;
-	removeKeys(CHAT_DRAFT_PREFIX);
+	removeKeys(CHAT_DRAFT_PREFIX + of);
 }
 
 /** Chat drafts are not per person; step-form drafts are per `scope`, of which `user`'s and unscoped go. */

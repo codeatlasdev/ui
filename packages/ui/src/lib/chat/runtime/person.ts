@@ -1,7 +1,7 @@
 // A chat belongs to the person signed in when it was made. When another one is, or nobody, it starts empty.
 import { sessionListeners, signedIn } from "../../state/storage.js";
 import { activeThread, newId, type Runtime, type Thread } from "./context.js";
-import { refreshList } from "./persist.js";
+import { load, refreshList } from "./persist.js";
 import { flush } from "./queue.js";
 import { lastThread } from "./remember.js";
 
@@ -13,23 +13,27 @@ export function cut(rt: Runtime, id: string) {
 }
 const cutAll = (rt: Runtime) => rt.threads.forEach((_, id) => cut(rt, id));
 
+/** The thread a chat starts with: the one of `id` with what was saved in it, or a new one. */
+export function openFirst(rt: Runtime, id?: string) {
+	const t = rt.blank(id ?? newId());
+	rt.ui.activeId = t.id;
+	if (id && typeof window !== "undefined") void load(rt, t);
+}
+
 /** The open thread, of a chat emptied first when somebody else is signed in by now. */
 export function sync(rt: Runtime): Thread {
 	const user = signedIn();
 	const { owner } = rt;
 	if (user !== owner) {
 		rt.owner = user;
-		// What a visitor asked before signing in is theirs.
-		// With an id the app chose, theirs may already have a conversation of that id.
-		if (owner ?? (rt.options.threadId && rt.options.history)) {
+		const { threadId, history } = rt.options;
+		// What a visitor asked before signing in is theirs. In a thread the app chose they may already have a
+		// conversation: that one is read again.
+		if (owner ?? (threadId && history)) {
 			cutAll(rt);
 			for (const kept of [rt.threads, rt.dangling, rt.dismissed]) kept.clear();
-			Object.assign(rt.ui, {
-				activeId: rt.blank(newId()).id,
-				attached: [],
-				list: [],
-				artifact: null,
-			});
+			Object.assign(rt.ui, { attached: [], list: [], artifact: null });
+			openFirst(rt, owner === undefined ? threadId : undefined);
 		}
 		// Forgets what the page remembered of a visitor.
 		lastThread(rt);
@@ -51,9 +55,9 @@ export function followPage(rt: Runtime): () => void {
 	if (typeof window !== "undefined") {
 		sessionListeners.add(person);
 		// `storage`: another tab. `pageshow`: a page the back button brings back was told nothing while it was away.
-		// A touch or a key comes before what it presses: nothing on the last person's screen is acted on.
-		for (const e of ["storage", "pageshow", "pointerdown", "keydown"])
-			addEventListener(e, person, { capture: true, signal: stop.signal });
+		// These come before what they press: nothing on the last person's screen is acted on.
+		for (const e of ["storage", "pageshow", "pointerdown", "keydown", "click"])
+			addEventListener(e, person, { signal: stop.signal, capture: true });
 		addEventListener("online", () => flush(rt), stop);
 	}
 	return () => {

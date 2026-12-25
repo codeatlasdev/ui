@@ -67,8 +67,9 @@ describe("a person who leaves in the middle", () => {
 		quietly("bia");
 		let seen = -1;
 		const button = document.body.appendChild(document.createElement("button"));
-		button.addEventListener("pointerdown", () => (seen = chat.turns.length));
-		button.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+		button.addEventListener("click", () => (seen = chat.turns.length));
+		// As assistive technology presses it: no pointer, no key.
+		button.click();
 		expect(seen).toBe(0);
 		chat.destroy();
 	});
@@ -119,6 +120,48 @@ describe("who is signed in", () => {
 		expect(signedIn()).toBeUndefined();
 		startSession("ana");
 		expect(signedIn()).toBe("ana");
+	});
+
+	it("stays signed in here when another tab refuses the old session", async () => {
+		localStorage.setItem(SESSION_KEY, JSON.stringify({ u: "ana", at: 1 }));
+		const chat = createAgentChat({ agent: mockAgent({ "*": [say("ok")] }) });
+		chat.send("Ana's");
+		await until(() => chat.status === "ready" && chat.turns.length === 1);
+		const before = localStorage.getItem(SESSION_KEY);
+		restoreUser();
+		// What this tab is told is what was written: nothing.
+		expect(localStorage.getItem(SESSION_KEY)).toBe(before);
+		chat.destroy();
+	});
+
+	it("takes the last person's unsent question away with an old session", () => {
+		localStorage.setItem("ca-ui.draft.agent:main", "Ana's debt");
+		localStorage.setItem("ca-ui.draft.team", "kept");
+		localStorage.setItem(SESSION_KEY, JSON.stringify({ u: "ana", at: 1 }));
+		restoreUser();
+		expect(localStorage.getItem("ca-ui.draft.agent:main")).toBeNull();
+		expect(localStorage.getItem("ca-ui.draft.team")).toBe("kept");
+		localStorage.clear();
+	});
+
+	it("is the one who signed in last where the storage is full", () => {
+		startSession("ana");
+		const own = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+		const real = localStorage;
+		const full = {
+			getItem: (key: string) => real.getItem(key),
+			removeItem: (key: string) => real.removeItem(key),
+			setItem() {
+				throw new Error("full");
+			},
+		};
+		Object.defineProperty(globalThis, "localStorage", { configurable: true, value: full });
+		try {
+			startSession("bia");
+			expect(signedIn()).toBe("bia");
+		} finally {
+			if (own) Object.defineProperty(globalThis, "localStorage", own);
+		}
 	});
 
 	it("is known where the storage is blocked", async () => {

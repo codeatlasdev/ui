@@ -62,7 +62,7 @@ export interface Persisted<T> {
 }
 
 const isBrowser = () => typeof document !== "undefined";
-const isObject = (v: unknown): v is object => typeof v === "object" && v !== null;
+const isObject = (v: unknown): v is object => !!v && typeof v === "object";
 const clone = <T>(v: T): T => (isObject(v) ? structuredClone(v) : v);
 
 let user: string | null = null;

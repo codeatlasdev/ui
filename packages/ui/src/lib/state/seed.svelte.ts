@@ -9,8 +9,8 @@
 import { untrack } from "svelte";
 import { resetAllStores } from "./define-store.svelte.js";
 import { clearScope, persisted, setPersistedUser } from "./persisted.svelte.js";
-import { SEED_MAX_AGE, SEEDED_ATTRIBUTE } from "./seed-keys.js";
-import { dropDrafts, readPointer, tellSession, writePointer } from "./storage.js";
+import { SEED_MAX_AGE, SEEDED_ATTRIBUTE, SESSION_KEY } from "./seed-keys.js";
+import { area, assume, dropDrafts, readPointer, removeChatDrafts, tellSession } from "./storage.js";
 
 const mark = (on: boolean) => {
 	if (typeof document !== "undefined")
@@ -20,7 +20,11 @@ const mark = (on: boolean) => {
 /** `user` is who this device remembers from now on, `null` for nobody. */
 function become(user: string | null): void {
 	setPersistedUser(user);
-	writePointer(user === null ? null : { u: user, at: Date.now() });
+	try {
+		if (user === null) area("local")?.removeItem(SESSION_KEY);
+		else area("local")?.setItem(SESSION_KEY, JSON.stringify({ u: user, at: Date.now() }));
+	} catch {}
+	assume(user ?? undefined);
 	mark(user !== null);
 }
 const forgetData = (user: string | undefined) => {
@@ -40,8 +44,10 @@ export function restoreUser(options: { maxAge?: number } = {}): string | null {
 		become(p.u);
 		return p.u;
 	}
-	// Nobody is signed in, and whose data is kept is still known.
-	if (p) writePointer({ ...p, at: 0 });
+	// Nobody is signed in here; the pointer stays, it says whose data is kept.
+	assume();
+	// What they were writing to the agent is not shown to a visitor.
+	if (p) removeChatDrafts("agent:");
 	mark(false);
 	return null;
 }
