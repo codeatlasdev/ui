@@ -60,8 +60,9 @@ export function tableAdapter<F extends string>({
 			for (const name of legacy.params) next.searchParams.delete(name);
 			const { filters, ...rest } = old;
 			for (const [key, value] of Object.entries({ ...rest, ...filters })) {
-				if (value !== undefined && !next.searchParams.has(key))
-					next.searchParams.set(key, String(value));
+				if (value === undefined || next.searchParams.has(key)) continue;
+				const raw = Array.isArray(value) ? urlParam.list(key).serialize(value) : String(value);
+				next.searchParams.set(key, raw ?? "");
 			}
 			return next;
 		},

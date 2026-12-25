@@ -50,7 +50,7 @@ What it guarantees:
   { name: "int(key, fallback, { min?, max? })", type: "UrlParam<number>", description: "An integer, clamped to min and max; a non-integer reads as the fallback." },
   { name: "flag(key, opts?)", type: "UrlParam<boolean>", description: "On when present (`?hidden=1`), off when absent." },
   { name: "optional(key, opts?)", type: "UrlParam<string | null>", description: "An id or nothing: the item open in a drawer or a detail pane." },
-  { name: "list(key, opts?)", type: "UrlParam<string[]>", description: "A comma-separated list (several filters)." },
+  { name: "list(key, opts?)", type: "UrlParam<string[]>", description: "A comma-separated list (several filters). A comma inside an item is kept: `%2C` in the param's value, `%252C` in the address bar. In code, build the link with `writeUrlState`." },
   { name: "date(key, fallback?, opts?)", type: "UrlParam<string | null>", description: "A calendar day, `YYYY-MM-DD`; anything else reads as the fallback." },
 ]} />
 
