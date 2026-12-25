@@ -75,3 +75,29 @@ describe("writeUrlState (#1020)", () => {
 		expect(write("f=mine", { f: "mine" })).toMatchObject({ changed: false, replace: false });
 	});
 });
+
+describe("urlParam.list", () => {
+	const { parse, serialize } = schema.tags;
+
+	it("reads back every value it wrote, commas and escapes included", () => {
+		let values = [""];
+		for (let length = 1; length <= 5; length++) {
+			values = values.flatMap((v) => [..."%,25C"].map((c) => v + c));
+			expect(values.find((v) => parse(serialize([v, "b"])).join("|") !== `${v}|b`)).toBeUndefined();
+		}
+		const list = ["ACME, Inc", "%,", "%2C", "%25", "%252C", "50% off"];
+		const { params } = writeUrlState(schema, new URLSearchParams(), { tags: list });
+		expect(read(params.toString()).tags).toEqual(list);
+	});
+
+	it("escapes a comma, and a % only where it would read as an escape", () => {
+		expect(serialize(["ACME, Inc", "b"])).toBe("ACME%2C Inc,b");
+		expect(serialize(["%2C", "%25"])).toBe("%252C,%2525");
+	});
+
+	it("reads and writes any other text as links saved before have it", () => {
+		const text = "50% off,100%,%,%2c,%20,%E0%A4%A";
+		expect(parse(text)).toEqual(["50% off", "100%", "%", "%2c", "%20", "%E0%A4%A"]);
+		expect(serialize(parse(text))).toBe(text);
+	});
+});

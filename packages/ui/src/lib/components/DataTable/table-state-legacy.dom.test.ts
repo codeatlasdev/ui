@@ -23,8 +23,21 @@ describe("useTableState with an app's old URLs (#2706)", () => {
 		expect(location.search).toBe("?tab=all&status=late");
 	});
 
-	it("ignores an old param it cannot read", () => {
+	it("keeps a comma inside a value, and reads untyped filters", () => {
+		const status = (value: unknown) =>
+			open(`?filters=${encodeURIComponent(JSON.stringify({ status: value }))}`).input.filters
+				.status;
+		expect(status("paid")).toEqual(["paid"]);
+		expect(status("paid,late")).toEqual(["paid", "late"]);
+		expect(status([1, null, 2])).toEqual(["1", "2"]);
+		expect(status([])).toBeUndefined();
+		expect(status(["ACME, Inc", "50%2C"])).toEqual(["ACME, Inc", "50%2C"]);
+	});
+
+	it("ignores an old param it cannot read, or that today's replaces", () => {
 		expect(open("?filters=nonsense").input.filters).toEqual({});
+		const old = encodeURIComponent('{"status":["paid"]}');
+		expect(open(`?status=late&filters=${old}`).input.filters.status).toEqual(["late"]);
 	});
 });
 

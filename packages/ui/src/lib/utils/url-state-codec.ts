@@ -105,13 +105,13 @@ export const urlParam = {
 			(v) => v ?? "",
 			opts.replace
 		),
-	/** A comma-separated list (several filters). Empty items are dropped. */
+	/** A comma-separated list (several filters); a comma in an item is `%2C`. Empty items are dropped. */
 	list: (key: string, opts: Options = {}) =>
 		param<string[]>(
 			key,
 			[],
-			(r) => r.split(",").filter(Boolean),
-			(v) => v.join(","),
+			(r) => (r.match(/[^,]+/g) ?? []).map((x) => x.replaceAll("%2C", ",").replaceAll("%25", "%")),
+			(v) => v.map((x) => String(x ?? "").replace(/,|%(?=2C|25)/g, encodeURIComponent)).join(","),
 			opts.replace
 		),
 	/** A calendar day, `YYYY-MM-DD`; anything else reads as `fallback`. */
