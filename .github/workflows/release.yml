@@ -59,8 +59,8 @@ jobs:
         name: Stable tags must be on main
         run: git merge-base --is-ancestor HEAD origin/main || { echo "::error::stable tag must point to a commit on main"; exit 1; }
       # The checks, not the wall-time budget: budgets are calibrated on the dev machine (scripts/test/test-run.ts)
-      # and a 4-core runner overruns them while every check passes (#643).
-      - run: bun scripts/workflow/validate.ts
+      # and a 4-core runner overruns them while every check passes (#643). The tests are the job below.
+      - run: bun scripts/workflow/validate.ts --part=checks
       - run: node scripts/release/smoke.js --smoke
       - name: Pack
         working-directory: packages/ui
@@ -72,9 +72,30 @@ jobs:
           path: pack/*.tgz
           retention-days: 7
 
+  # The rest of validate, each part on a runner of its own: together on one they ran past their time (#2892).
+  tests:
+    name: Verify (${{ matrix.part }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        part: [tests, slow]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.next && 'refs/heads/main' || format('refs/tags/{0}', env.TAG) }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - if: inputs.next
+        env:
+          NEXT: "true"
+        run: bun scripts/release/release-meta.ts next
+      - run: bun scripts/workflow/validate.ts --part=${{ matrix.part }}
+
   publish:
     name: Publish to npm
-    needs: verify
+    needs: [verify, tests]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     environment: npm

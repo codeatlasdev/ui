@@ -1,55 +1,27 @@
-import { cli } from "../lib/cli.ts";
+import { cli, refuse } from "../lib/cli.ts";
 import { gateSteps } from "../lib/cpu-cap.ts";
 import { unitTestEnv } from "../test/unit-tests.ts";
 import { isClean, markGated, treeOf } from "./gated.ts";
 import { runSteps } from "./schedule.ts";
 import { type FailedStep, failureSummary, rerun, type Step } from "./validate-report.ts";
+import { isPart, PARTS, stepsOf } from "./validate-steps.ts";
 
-// `bun run validate`: every gate CI's validate job runs, side by side where they don't depend on each other. Output of
-// each step is buffered and printed only if it fails. What reads `packages/ui/dist` needs the build; the rest starts
-// beside it. The list is in priority order: the longest first, so the last step to end started early.
+// `bun run validate`: every step of `validate-steps.ts`, side by side where they don't depend on each other. Output of
+// each step is buffered and printed only if it fails.
 // Locally at most 4 steps run at once; a GitHub runner runs every ready one in parallel (`gateSteps`).
 // `bun run validate` has a 90 s budget (scripts/test/test-run.ts).
 
 const { flags } = cli({
 	usage: `usage: bun run validate          the land gate: build, types, lint, every test, ratchets, size
        bun run validate --json   the result on stdout as JSON, progress on stderr
+       bun run validate --part=<tests|slow|checks>   one third of it: the release runs each on its own runner
 Run something narrower while editing: bun run test <file>, bun run lint, bun run check:types.`,
-	options: { json: { type: "boolean" } },
+	options: { json: { type: "boolean" }, part: { type: "string" } },
 });
+const { part } = flags;
+if (part !== undefined && !isPart(part)) refuse(`--part is one of ${PARTS.join(", ")}`);
+const steps = stepsOf(part);
 const print = flags.json ? console.error : console.log;
-
-const slowUnitFiles = () =>
-	[...new Bun.Glob("**/*.slow.ts").scanSync("packages/ui/tests")]
-		.sort()
-		.map((f) => `./packages/ui/tests/${f}`);
-
-const BUILD = "build package";
-const built = (step: Step) => ({ ...step, needs: BUILD });
-const steps: (Step & { needs?: string })[] = [
-	{ name: BUILD, cmd: ["bun", "run", "build"], cwd: "packages/ui" },
-	// ~23 s of jscpd: over CI's 30 s job budget, so the land gate holds it (#1727). Sources only: no dist.
-	{ name: "duplicate ratchet", cmd: ["bun", "run", "lint:dupes"] },
-	// The slow unit files (`*.slow.ts`: the build cache guard 16 s, the docs samples 14 s (#821), and every file that
-	// builds the manifest, 1.5 to 2.5 s each (#1654)) run beside the rest, not in CI's unit shards: they would take
-	// the 30 s budget of the shard they land in. One `bun test` runs them in parallel.
-	built({
-		name: "slow unit tests",
-		cmd: ["bun", "scripts/test/unit-tests.ts", "--parallel", ...slowUnitFiles()],
-	}),
-	built({ name: "types (site)", cmd: ["bun", "run", "check"], cwd: "site" }),
-	// Unit, site, DOM and SSR, each a run of its own: the DOM preload registers a global window (scripts/test/layers.ts).
-	built({ name: "tests (unit, DOM, SSR)", cmd: ["bun", "run", "test"] }),
-	built({ name: "types (package)", cmd: ["bun", "run", "check"], cwd: "packages/ui" }),
-	built({ name: "size budget", cmd: ["bun", "run", "size"], cwd: "packages/ui" }),
-	// After the build: it writes files the formatter checks.
-	built({ name: "lint (oxlint + oxfmt)", cmd: ["bun", "run", "lint"] }),
-	{ name: "literal value ratchet", cmd: ["bun", "run", "lint:literals"] },
-	built({ name: "types (tests, configs)", cmd: ["bun", "run", "check:types"] }),
-	{ name: "file size ratchet", cmd: ["bun", "run", "lint:size"] },
-	{ name: "token lint", cmd: ["bun", "run", "lint:tokens"], cwd: "packages/ui" },
-	{ name: "themes up to date", cmd: ["bun", "run", "themes:check"], cwd: "packages/ui" },
-];
 
 const failed: FailedStep[] = [];
 const times: { name: string; ok: boolean; seconds: number }[] = [];
@@ -88,4 +60,4 @@ if (failed.length) {
 }
 print(`validate ok in ${seconds}s`);
 // A clean tree that passed is not validated again by the pre-push hook (scripts/workflow/pre-push.ts).
-if (isClean()) markGated(treeOf());
+if (!part && isClean()) markGated(treeOf());
