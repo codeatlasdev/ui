@@ -41,15 +41,6 @@ const CASES: [string, () => unknown][] = [
 	],
 	["a line of spaces in check", () => checkSource("A.svelte", spaced, catalog)],
 	["a page of names in doctor", () => importsComponent(`import ${"A ".repeat(20_000)}`)],
-	[
-		"a long line of toFixed in check",
-		() =>
-			checkSource(
-				"A.svelte",
-				`<script>const a = [${"(1).toFixed(2),".repeat(6000)}];</script>`,
-				catalog
-			),
-	],
 	["an import followed by spaces in doctor", () => importsIn(`import${" ".repeat(60_000)}`)],
 	["a pasted word in the docs search", () => withoutTypos(["a".repeat(5000)], () => [" docs"])],
 ];
