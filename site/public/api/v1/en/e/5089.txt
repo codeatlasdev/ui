@@ -7,7 +7,7 @@ Spec:
 - `label="Days"`
 - `min={1}`
 Tags: number-field, required number, limits, keep value
-Needs: @codeatlasdev/ui@5.3.0
+Needs: @codeatlasdev/ui@5.3.1
 Components: NumberField
 Live demo: https://ui.codeatlas.com.br/docs/inputs/number-field#never-empty
 

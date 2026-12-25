@@ -10,7 +10,7 @@ Spec:
 - The first cell uses `class="primary"`
 - `<StatusChip status={r.status} label={r.label} role="none" />` draws the status
 Tags: table, simple-table, scroll, overflow, card, users
-Needs: @codeatlasdev/ui@5.3.0
+Needs: @codeatlasdev/ui@5.3.1
 Components: SimpleTable, Card, StatusChip
 Live demo: https://ui.codeatlas.com.br/docs/display/table#default-scroll
 

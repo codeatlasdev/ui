@@ -10,7 +10,7 @@ Spec:
 - A `<Kbd>` hint sits inside the button
 - Result shown in `aria-live="polite"` as `Selected: <code>{picked}</code>`
 Tags: command-palette, search, navigation, modules, keyboard, kbd, dialog
-Needs: @codeatlasdev/ui@5.3.0
+Needs: @codeatlasdev/ui@5.3.1
 Components: CommandPalette, Kbd
 Live demo: https://ui.codeatlas.com.br/docs/navigation/command-palette#open-the-palette
 

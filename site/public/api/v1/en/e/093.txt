@@ -9,7 +9,7 @@ Spec:
 - `<Progress value={112} marker={80} meter tone="error" label="Budget used" />` is over budget
 - Column has `max-width: 480px`
 Tags: progress, determinate, value, percent, label
-Needs: @codeatlasdev/ui@5.3.0
+Needs: @codeatlasdev/ui@5.3.1
 Components: Progress
 Live demo: https://ui.codeatlas.com.br/docs/feedback/progress#determinate
 

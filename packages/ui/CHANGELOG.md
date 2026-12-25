@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.3.1
+
+### Patch Changes
+
+- efa3b5d: The first 5.3 on npm. 5.3.0 was tagged and never published: everything listed under it is in this version.
+
 ## 5.3.0
 
 ### Minor Changes

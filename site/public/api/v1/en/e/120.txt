@@ -8,7 +8,7 @@ Spec:
 - `<Chip label="Small" size="sm" />` shows the small size
 - `count={12}`, `hint="2 days"` and `variant="custom"` with a `color` on three more chips
 Tags: chip, variant, brand, size, sm, color
-Needs: @codeatlasdev/ui@5.3.0
+Needs: @codeatlasdev/ui@5.3.1
 Components: Chip
 Live demo: https://ui.codeatlas.com.br/docs/display/chip#variants-and-size
 

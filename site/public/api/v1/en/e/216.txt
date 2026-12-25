@@ -7,7 +7,7 @@ Spec:
 - `<Sparkline data={s.data} variant="bar" trend={s.trend} label={s.label} height="48px" />`
 - The cards are stacked full width
 Tags: sparkline, bar, trend, inline-metrics, flex, stack
-Needs: @codeatlasdev/ui@5.3.0 + echarts
+Needs: @codeatlasdev/ui@5.3.1 + echarts
 Components: Card, Flex, Stack, Sparkline
 Live demo: https://ui.codeatlas.com.br/docs/charts/sparklines#bar-sparklines
 

@@ -8,7 +8,7 @@ Spec:
 - `legend={[`
 - `onselect={(r, c) => (picked = `${people[r]}, day ${days[c]}`)}`
 Tags: matrix-grid, cohort, day-strip, goal, status, selection
-Needs: @codeatlasdev/ui@5.3.0 + echarts
+Needs: @codeatlasdev/ui@5.3.1 + echarts
 Components: MatrixGrid
 Live demo: https://ui.codeatlas.com.br/docs/charts/heatmap#matrix-of-states
 

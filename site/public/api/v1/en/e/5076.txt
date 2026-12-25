@@ -9,7 +9,7 @@ Spec:
 - Trigger is `<Button variant="outlined" onclick={() => (open = true)}>` labelled Preview order
 - The trigger sits in a `Card` with the order
 Tags: print, preview, document, modal, options
-Needs: @codeatlasdev/ui@5.3.0
+Needs: @codeatlasdev/ui@5.3.1
 Components: Button, Card, Switch, PrintViewer
 Live demo: https://ui.codeatlas.com.br/docs/feedback/print-viewer#order-preview
 

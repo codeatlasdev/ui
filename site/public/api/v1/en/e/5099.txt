@@ -7,7 +7,7 @@ Spec:
 - `Reasoning`, `ToolTrace` and `Sources` fold what the person does not need to read
 - `PromptSuggestions` and `MessageComposer` ask; `streaming` turns Send into Stop
 Tags: assistant, chat, approval, streaming, ai
-Needs: @codeatlasdev/ui@5.3.0
+Needs: @codeatlasdev/ui@5.3.1
 Components: ApprovalCard, InlineCitation, MessageBubble, MessageComposer, MessageFeedback, PromptSuggestions, Reasoning, Sources, ToolTrace
 Live demo: https://ui.codeatlas.com.br/docs/display/ai-chat#a-conversation
 

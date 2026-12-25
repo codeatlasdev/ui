@@ -1,5 +1,5 @@
 {
-	"version": "5.3.0",
+	"version": "5.3.1",
 	"count": 481,
 	"groups": [
 		{
@@ -155,7 +155,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/button#full-width",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "002",
@@ -236,7 +236,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/button#with-icons",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "003",
@@ -318,7 +318,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/button#loading",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "004",
@@ -398,7 +398,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/button#sizes",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "005",
@@ -480,7 +480,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/button#states",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "006",
@@ -566,7 +566,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/button#variants",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "007",
@@ -645,7 +645,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/checkbox#disabled",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "008",
@@ -726,7 +726,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/checkbox#states",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "009",
@@ -807,7 +807,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/checkbox#without-label",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "010",
@@ -891,7 +891,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/combobox#basic",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "011",
@@ -974,7 +974,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/combobox#states",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "012",
@@ -1054,7 +1054,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/copy-button#default",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "013",
@@ -1137,7 +1137,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/copy-button#icon-only-and-toast",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "014",
@@ -1221,7 +1221,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/copy-button#variants-and-sizes",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "015",
@@ -1312,7 +1312,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/date-picker#calendar-and-rangecalendar",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "016",
@@ -1408,7 +1408,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/date-picker#min-max-error-and-disabled",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "017",
@@ -1497,7 +1497,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/date-picker#datefield-and-timefield",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "018",
@@ -1586,7 +1586,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/date-picker#datepicker-and-daterangepicker",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "019",
@@ -1671,7 +1671,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/export-menu#default",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "020",
@@ -1757,7 +1757,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/file-upload#basic",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "021",
@@ -1839,7 +1839,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/file-upload#images-only-and-disabled",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "022",
@@ -1922,7 +1922,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/filter-group#role-filter",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "023",
@@ -2016,7 +2016,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/masked-field#documents-and-dates",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "024",
@@ -2095,7 +2095,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/masked-field#mask-on-a-plain-input",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "025",
@@ -2184,7 +2184,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/masked-field#phone-and-cep",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "026",
@@ -2268,7 +2268,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/money-input#min-max-negative-error-and-disabled",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "027",
@@ -2351,7 +2351,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/money-input#currency-and-locale",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "028",
@@ -2434,7 +2434,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/money-input#default",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "029",
@@ -2528,7 +2528,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/money-input#helpers",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "030",
@@ -2613,7 +2613,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/number-field#basic",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "031",
@@ -2701,7 +2701,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/number-field#states",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "032",
@@ -2783,7 +2783,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/pin-input#default",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "033",
@@ -2866,7 +2866,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/pin-input#states",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "034",
@@ -2949,7 +2949,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/radio#cards",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "035",
@@ -3031,7 +3031,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/radio#disabled",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "036",
@@ -3111,7 +3111,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/radio#horizontal",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "037",
@@ -3192,7 +3192,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/radio#vertical",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "038",
@@ -3274,7 +3274,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/segmented-control#default",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "039",
@@ -3356,7 +3356,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/segmented-control#small-full-width-disabled-item",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "040",
@@ -3439,7 +3439,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/select#basic",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "041",
@@ -3521,7 +3521,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/select#empty-value-option",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "042",
@@ -3602,7 +3602,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/select#placeholder",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "043",
@@ -3685,7 +3685,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/select#states",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "044",
@@ -3770,7 +3770,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/setting-item#switch-rows",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "045",
@@ -3852,7 +3852,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/slider#range",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "046",
@@ -3933,7 +3933,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/slider#single-value",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "047",
@@ -4015,7 +4015,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/slider#step-and-disabled",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "048",
@@ -4098,7 +4098,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/swatch-group#custom-colors",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "049",
@@ -4180,7 +4180,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/swatch-group#theme-presets",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "050",
@@ -4259,7 +4259,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/switch#basic",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "051",
@@ -4337,7 +4337,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/switch#disabled",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "052",
@@ -4420,7 +4420,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/switch#settings-list",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "053",
@@ -4501,7 +4501,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/switch#without-label",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "054",
@@ -4581,7 +4581,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/text-area#basic",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "055",
@@ -4664,7 +4664,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/text-area#states",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "056",
@@ -4743,7 +4743,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/text-field#default",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "057",
@@ -4826,7 +4826,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/text-field#with-icons",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "058",
@@ -4911,7 +4911,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/text-field#states",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "059",
@@ -4992,7 +4992,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/theme-toggle#basic",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "060",
@@ -5078,7 +5078,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/toggle-group#single-and-multiple",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "061",
@@ -5162,7 +5162,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/toggle-group#variants-and-orientation",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "062",
@@ -5250,7 +5250,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/use-form#no-schema",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "063",
@@ -5342,7 +5342,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/use-form#submit-state",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "064",
@@ -5432,7 +5432,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/use-form#with-schema",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "065",
@@ -5518,7 +5518,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/surfaces/accordion#controlled",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "066",
@@ -5603,7 +5603,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/surfaces/accordion#multiple",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "067",
@@ -5690,7 +5690,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/surfaces/accordion#single",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "068",
@@ -5771,7 +5771,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/surfaces/card#tone-and-glow",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "069",
@@ -5854,7 +5854,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/surfaces/card#content-card",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "070",
@@ -5945,7 +5945,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/surfaces/card#header-and-actions",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "071",
@@ -6029,7 +6029,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/surfaces/card#link-card",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "072",
@@ -6110,7 +6110,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/surfaces/card#stat-cards",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "073",
@@ -6196,7 +6196,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/surfaces/collapsible#default-closed",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "074",
@@ -6278,7 +6278,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/surfaces/collapsible#open-by-default",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "075",
@@ -6370,7 +6370,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/surfaces/liquid-glass#refraction-layer",
-			"needs": "@codeatlasdev/ui@5.3.0 + echarts"
+			"needs": "@codeatlasdev/ui@5.3.1 + echarts"
 		},
 		{
 			"id": "076",
@@ -6452,7 +6452,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/surfaces/surface#elevation",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "077",
@@ -6537,7 +6537,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/surfaces/surface#interactive",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "078",
@@ -6620,7 +6620,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/surfaces/surface#materials",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "079",
@@ -6702,7 +6702,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/surfaces/surface#tone-and-variant",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "080",
@@ -6788,7 +6788,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/alert-dialog#async-onconfirm",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "081",
@@ -6883,7 +6883,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/alert-dialog#basic-and-destructive",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "082",
@@ -6967,7 +6967,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/alert-dialog#controlled-pending",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "083",
@@ -7051,7 +7051,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/dialog#chromeless",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "084",
@@ -7144,7 +7144,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/dialog#confirmation",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "085",
@@ -7239,7 +7239,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/dialog#form",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "086",
@@ -7323,7 +7323,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/dialog#info",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "087",
@@ -7414,7 +7414,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/dialog#split",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "088",
@@ -7503,7 +7503,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/drawer#notification-panel",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "089",
@@ -7604,7 +7604,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/drawer#right-default",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "090",
@@ -7694,7 +7694,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/drawer#left-and-bottom",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "091",
@@ -7773,7 +7773,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/lightbox#open-from-a-button",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "092",
@@ -7863,7 +7863,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/progress#animated",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "093",
@@ -7944,7 +7944,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/progress#determinate",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "094",
@@ -8028,7 +8028,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/progress#indeterminate",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "095",
@@ -8116,7 +8116,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/sheet#footer-and-swipetodismiss",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "096",
@@ -8208,7 +8208,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/sheet#swipe-to-dismiss",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "097",
@@ -8297,7 +8297,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/skeleton#card-layout",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "098",
@@ -8385,7 +8385,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/skeleton#image-placeholder",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "099",
@@ -8471,7 +8471,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/skeleton#text-lines",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "100",
@@ -8552,7 +8552,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/spinner#in-a-button",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "101",
@@ -8637,7 +8637,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/spinner#section-loader",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "102",
@@ -8725,7 +8725,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/spinner#sizes",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "103",
@@ -8813,7 +8813,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/toast#variants-and-duration",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "104",
@@ -8896,7 +8896,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/alert#closable",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "105",
@@ -8978,7 +8978,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/display/alert#severities",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "106",
@@ -9058,7 +9058,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/display/alert#with-title",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "107",
@@ -9139,7 +9139,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/avatar#with-image",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "108",
@@ -9220,7 +9220,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/avatar#initials-fallback",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "109",
@@ -9304,7 +9304,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/avatar#shape-and-status",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "110",
@@ -9386,7 +9386,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/avatar#sizes",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "111",
@@ -9469,7 +9469,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/avatar#avatar-stack",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "112",
@@ -9556,7 +9556,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/display/badge#colors",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "113",
@@ -9648,7 +9648,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/display/badge#dot-and-counts",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "114",
@@ -9735,7 +9735,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/display/badge#on-avatars",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "115",
@@ -9822,7 +9822,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/display/chip#basic",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "116",
@@ -9905,7 +9905,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/chip#deletable",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "117",
@@ -9985,7 +9985,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/display/chip#with-icons",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "118",
@@ -10067,7 +10067,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/chip#selectable",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "119",
@@ -10150,7 +10150,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/display/chip#statuschip",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "120",
@@ -10232,7 +10232,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/display/chip#variants-and-size",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "121",
@@ -10315,7 +10315,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/code-snippet#languages",
-			"needs": "@codeatlasdev/ui@5.3.0 + shiki"
+			"needs": "@codeatlasdev/ui@5.3.1 + shiki"
 		},
 		{
 			"id": "122",
@@ -10404,7 +10404,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/data-table#controlled-mode",
-			"needs": "@codeatlasdev/ui@5.3.0 + @tanstack/svelte-table"
+			"needs": "@codeatlasdev/ui@5.3.1 + @tanstack/svelte-table"
 		},
 		{
 			"id": "123",
@@ -10503,7 +10503,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/data-table#simple-mode",
-			"needs": "@codeatlasdev/ui@5.3.0 + @tanstack/svelte-table"
+			"needs": "@codeatlasdev/ui@5.3.1 + @tanstack/svelte-table"
 		},
 		{
 			"id": "124",
@@ -10587,7 +10587,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/display/divider#horizontal",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "125",
@@ -10671,7 +10671,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/display/divider#vertical",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "126",
@@ -10761,7 +10761,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/external-link#in-a-results-table",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "127",
@@ -10842,7 +10842,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/image#fixed-ratio",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "128",
@@ -10924,7 +10924,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/image#srcset-and-sizes",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "129",
@@ -11003,7 +11003,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/display/kbd#shortcuts-in-text",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "130",
@@ -11096,7 +11096,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/live-list#streaming-rows",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "131",
@@ -11189,7 +11189,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/notification-bell#controlled",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "132",
@@ -11275,7 +11275,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/notification-bell#default",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "133",
@@ -11356,7 +11356,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/pagination#basic",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "134",
@@ -11434,7 +11434,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/pagination#few-items",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "135",
@@ -11514,7 +11514,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/pagination#more-siblings",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "136",
@@ -11602,7 +11602,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/scroll-area#horizontal-scroll",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "137",
@@ -11689,7 +11689,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/scroll-area#vertical-scroll",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "138",
@@ -11777,7 +11777,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/display/table#cards-on-narrow-containers",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "139",
@@ -11867,7 +11867,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/display/table#default-scroll",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "140",
@@ -11946,7 +11946,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/display/timeline#simple",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "141",
@@ -12029,7 +12029,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/display/timeline#with-variants",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "142",
@@ -12112,7 +12112,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/tooltip#text-trigger",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "143",
@@ -12197,7 +12197,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/tooltip#custom-delay",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "144",
@@ -12283,7 +12283,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/tooltip#on-icon-buttons",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "145",
@@ -12373,7 +12373,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/tooltip#all-sides",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "146",
@@ -12460,7 +12460,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/navigation/actions#autofocus",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "147",
@@ -12537,7 +12537,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/navigation/actions#clickoutside",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "148",
@@ -12614,7 +12614,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/navigation/actions#clipboard",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "149",
@@ -12701,7 +12701,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/navigation/actions#focustrap",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "150",
@@ -12777,7 +12777,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/navigation/actions#longpress",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "151",
@@ -12870,7 +12870,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/navigation/app-bar#default",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "152",
@@ -12966,7 +12966,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/navigation/app-bar#with-leading-icon",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "153",
@@ -13048,7 +13048,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/navigation/breadcrumb#levels",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "154",
@@ -13126,7 +13126,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/navigation/breadcrumb#custom-separator",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "155",
@@ -13207,7 +13207,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/navigation/command-palette#keyboard",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "156",
@@ -13297,7 +13297,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/navigation/command-palette#open-the-palette",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "157",
@@ -13391,7 +13391,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/navigation/drawer#left-and-right",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "158",
@@ -13489,7 +13489,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/navigation/menu#default",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "159",
@@ -13581,7 +13581,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/navigation/menu#icon-trigger",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "160",
@@ -13668,7 +13668,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/navigation/popover#basic",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "161",
@@ -13763,7 +13763,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/navigation/popover#form",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "162",
@@ -13859,7 +13859,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/navigation/stepper#horizontal-stepper",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "163",
@@ -13951,7 +13951,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/navigation/tabs#controlled",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "164",
@@ -14043,7 +14043,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/navigation/tabs#default",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "165",
@@ -14115,7 +14115,7 @@
 			"imports": [],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/app-shell#anatomy",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "166",
@@ -14216,7 +14216,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/app-shell#live-shell",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "167",
@@ -14300,7 +14300,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/empty-state#basic",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "168",
@@ -14386,7 +14386,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/empty-state#hero",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "169",
@@ -14470,7 +14470,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/empty-state#no-icon",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "170",
@@ -14553,7 +14553,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/empty-state#no-results",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "171",
@@ -14637,7 +14637,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/empty-state#error-or-offline",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "172",
@@ -14716,7 +14716,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/error-page#404-without-actions",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "173",
@@ -14820,7 +14820,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/form-page#basic-form",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "174",
@@ -14911,7 +14911,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/form-page#without-header",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "175",
@@ -15000,7 +15000,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/kpi-card#basic-metrics",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "176",
@@ -15085,7 +15085,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/kpi-card#negative-trend",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "177",
@@ -15172,7 +15172,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/kpi-card#without-trend",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "178",
@@ -15260,7 +15260,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/kpi-grid#four-cards",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "179",
@@ -15347,7 +15347,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/kpi-grid#three-cards",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "180",
@@ -15438,7 +15438,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/layout-primitives#container-and-section",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "181",
@@ -15522,7 +15522,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/layout-primitives#responsive-grid",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "182",
@@ -15610,7 +15610,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/layout-primitives#flex-stack-and-box",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "183",
@@ -15711,7 +15711,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/list-page#applist",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "184",
@@ -15809,7 +15809,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/list-page#appsettings",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "185",
@@ -15903,7 +15903,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/list-page#pageshell",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "186",
@@ -15999,7 +15999,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/mobile-pane#chat",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "187",
@@ -16100,7 +16100,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/page-shell#dashboard-page",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "188",
@@ -16190,7 +16190,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/sticky-actions#unsaved-changes",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "189",
@@ -16276,7 +16276,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/sticky-actions#stretch",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "190",
@@ -16368,7 +16368,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/charts/bar#horizontal-bars",
-			"needs": "@codeatlasdev/ui@5.3.0 + echarts"
+			"needs": "@codeatlasdev/ui@5.3.1 + echarts"
 		},
 		{
 			"id": "191",
@@ -16461,7 +16461,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/charts/bar#stacked-bars",
-			"needs": "@codeatlasdev/ui@5.3.0 + echarts"
+			"needs": "@codeatlasdev/ui@5.3.1 + echarts"
 		},
 		{
 			"id": "192",
@@ -16563,7 +16563,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/charts/bar#grouped-and-stacked",
-			"needs": "@codeatlasdev/ui@5.3.0 + echarts"
+			"needs": "@codeatlasdev/ui@5.3.1 + echarts"
 		},
 		{
 			"id": "193",
@@ -16655,7 +16655,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/charts/bar#vertical-bars",
-			"needs": "@codeatlasdev/ui@5.3.0 + echarts"
+			"needs": "@codeatlasdev/ui@5.3.1 + echarts"
 		},
 		{
 			"id": "194",
@@ -16751,7 +16751,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/charts/gauge#animated-counter",
-			"needs": "@codeatlasdev/ui@5.3.0 + echarts"
+			"needs": "@codeatlasdev/ui@5.3.1 + echarts"
 		},
 		{
 			"id": "195",
@@ -16848,7 +16848,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/charts/gauge#progress-ring",
-			"needs": "@codeatlasdev/ui@5.3.0 + echarts"
+			"needs": "@codeatlasdev/ui@5.3.1 + echarts"
 		},
 		{
 			"id": "196",
@@ -16935,7 +16935,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/charts/gauge#simple-gauge",
-			"needs": "@codeatlasdev/ui@5.3.0 + echarts"
+			"needs": "@codeatlasdev/ui@5.3.1 + echarts"
 		},
 		{
 			"id": "197",
@@ -17030,7 +17030,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/charts/gauge#custom-zones",
-			"needs": "@codeatlasdev/ui@5.3.0 + echarts"
+			"needs": "@codeatlasdev/ui@5.3.1 + echarts"
 		},
 		{
 			"id": "198",
@@ -17122,7 +17122,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/charts/heatmap#calendar-heatmap",
-			"needs": "@codeatlasdev/ui@5.3.0 + echarts"
+			"needs": "@codeatlasdev/ui@5.3.1 + echarts"
 		},
 		{
 			"id": "199",
@@ -17215,7 +17215,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/charts/heatmap#hour-by-day-matrix",
-			"needs": "@codeatlasdev/ui@5.3.0 + echarts"
+			"needs": "@codeatlasdev/ui@5.3.1 + echarts"
 		},
 		{
 			"id": "200",
@@ -17316,7 +17316,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/charts/heatmap#year-toggle",
-			"needs": "@codeatlasdev/ui@5.3.0 + echarts"
+			"needs": "@codeatlasdev/ui@5.3.1 + echarts"
 		},
 		{
 			"id": "201",
@@ -17409,7 +17409,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/charts/line#area-with-gradient-fill",
-			"needs": "@codeatlasdev/ui@5.3.0 + echarts"
+			"needs": "@codeatlasdev/ui@5.3.1 + echarts"
 		},
 		{
 			"id": "202",
@@ -17501,7 +17501,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/charts/line#multi-line-comparison",
-			"needs": "@codeatlasdev/ui@5.3.0 + echarts"
+			"needs": "@codeatlasdev/ui@5.3.1 + echarts"
 		},
 		{
 			"id": "203",
@@ -17593,7 +17593,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/charts/line#simple-line",
-			"needs": "@codeatlasdev/ui@5.3.0 + echarts"
+			"needs": "@codeatlasdev/ui@5.3.1 + echarts"
 		},
 		{
 			"id": "204",
@@ -17687,7 +17687,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/charts/line#real-time-stream",
-			"needs": "@codeatlasdev/ui@5.3.0 + echarts"
+			"needs": "@codeatlasdev/ui@5.3.1 + echarts"
 		},
 		{
 			"id": "205",
@@ -17816,7 +17816,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/charts#dashboard",
-			"needs": "@codeatlasdev/ui@5.3.0 + echarts"
+			"needs": "@codeatlasdev/ui@5.3.1 + echarts"
 		},
 		{
 			"id": "206",
@@ -17915,7 +17915,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/charts/pie#animated-proportions",
-			"needs": "@codeatlasdev/ui@5.3.0 + echarts"
+			"needs": "@codeatlasdev/ui@5.3.1 + echarts"
 		},
 		{
 			"id": "207",
@@ -18005,7 +18005,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/charts/pie#donut-with-center-kpi",
-			"needs": "@codeatlasdev/ui@5.3.0 + echarts"
+			"needs": "@codeatlasdev/ui@5.3.1 + echarts"
 		},
 		{
 			"id": "208",
@@ -18093,7 +18093,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/charts/pie#basic-donut",
-			"needs": "@codeatlasdev/ui@5.3.0 + echarts"
+			"needs": "@codeatlasdev/ui@5.3.1 + echarts"
 		},
 		{
 			"id": "209",
@@ -18181,7 +18181,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/charts/pie#rose-chart",
-			"needs": "@codeatlasdev/ui@5.3.0 + echarts"
+			"needs": "@codeatlasdev/ui@5.3.1 + echarts"
 		},
 		{
 			"id": "210",
@@ -18272,7 +18272,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/charts/radar#comparison",
-			"needs": "@codeatlasdev/ui@5.3.0 + echarts"
+			"needs": "@codeatlasdev/ui@5.3.1 + echarts"
 		},
 		{
 			"id": "211",
@@ -18376,7 +18376,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/charts/radar#interactive-team-builder",
-			"needs": "@codeatlasdev/ui@5.3.0 + echarts"
+			"needs": "@codeatlasdev/ui@5.3.1 + echarts"
 		},
 		{
 			"id": "212",
@@ -18465,7 +18465,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/charts/radar#simple-radar",
-			"needs": "@codeatlasdev/ui@5.3.0 + echarts"
+			"needs": "@codeatlasdev/ui@5.3.1 + echarts"
 		},
 		{
 			"id": "213",
@@ -18556,7 +18556,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/charts/scatter#basic-scatter",
-			"needs": "@codeatlasdev/ui@5.3.0 + echarts"
+			"needs": "@codeatlasdev/ui@5.3.1 + echarts"
 		},
 		{
 			"id": "214",
@@ -18647,7 +18647,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/charts/scatter#bubble-chart",
-			"needs": "@codeatlasdev/ui@5.3.0 + echarts"
+			"needs": "@codeatlasdev/ui@5.3.1 + echarts"
 		},
 		{
 			"id": "215",
@@ -18739,7 +18739,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/charts/scatter#clustered-by-tier",
-			"needs": "@codeatlasdev/ui@5.3.0 + echarts"
+			"needs": "@codeatlasdev/ui@5.3.1 + echarts"
 		},
 		{
 			"id": "216",
@@ -18834,7 +18834,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/charts/sparklines#bar-sparklines",
-			"needs": "@codeatlasdev/ui@5.3.0 + echarts"
+			"needs": "@codeatlasdev/ui@5.3.1 + echarts"
 		},
 		{
 			"id": "217",
@@ -18935,7 +18935,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/charts/sparklines#kpi-cards-with-trend-lines",
-			"needs": "@codeatlasdev/ui@5.3.0 + echarts"
+			"needs": "@codeatlasdev/ui@5.3.1 + echarts"
 		},
 		{
 			"id": "218",
@@ -19036,7 +19036,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/charts/sparklines#live-streaming-micro-charts",
-			"needs": "@codeatlasdev/ui@5.3.0 + echarts"
+			"needs": "@codeatlasdev/ui@5.3.1 + echarts"
 		},
 		{
 			"id": "219",
@@ -19127,7 +19127,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/charts/sparklines#table-row-sparklines",
-			"needs": "@codeatlasdev/ui@5.3.0 + echarts"
+			"needs": "@codeatlasdev/ui@5.3.1 + echarts"
 		},
 		{
 			"id": "220",
@@ -19198,7 +19198,7 @@
 			"imports": [],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/foundation/colors#brand",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "221",
@@ -19267,7 +19267,7 @@
 			"imports": [],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/foundation/colors#outline",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "222",
@@ -19338,7 +19338,7 @@
 			"imports": [],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/foundation/colors#semantic",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "223",
@@ -19408,7 +19408,7 @@
 			"imports": [],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/foundation/colors#surfaces",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "224",
@@ -19478,7 +19478,7 @@
 			"imports": [],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/foundation/colors#text",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "225",
@@ -19550,7 +19550,7 @@
 			"imports": [],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/foundation/materials#button-glass-variants",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "226",
@@ -19634,7 +19634,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/foundation/materials#material-tiers",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "227",
@@ -19716,7 +19716,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/foundation/materials#tinted-and-glowing",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "228",
@@ -19785,7 +19785,7 @@
 			"imports": [],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/foundation/shadows#shadow-scale",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "229",
@@ -19857,7 +19857,7 @@
 			"imports": [],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/foundation/typography#body-and-ui-scale",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "230",
@@ -19928,7 +19928,7 @@
 			"imports": [],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/foundation/typography#font-families",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "231",
@@ -19997,7 +19997,7 @@
 			"imports": [],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/foundation/typography#heading-scale",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "232",
@@ -20087,7 +20087,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/docs-kit/docs#linkcard-cardgrid-and-methodbadge",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "233",
@@ -20176,7 +20176,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/docs-kit/docs#codetabs",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "234",
@@ -20267,7 +20267,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/docs-kit/docs#docsnav-and-tableofcontents",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "235",
@@ -20357,7 +20357,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/docs-kit/docs#ca-prose-callout-and-steps",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "236",
@@ -20444,7 +20444,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/docs-kit/docs#docssearch",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "237",
@@ -20538,7 +20538,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/navigation/tabs#scrollable",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "238",
@@ -20634,7 +20634,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/navigation/tabs#icons",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "239",
@@ -20732,7 +20732,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/navigation/menu#leading-icons-and-brand-logos",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "240",
@@ -20815,7 +20815,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/display/avatar#iconfallback",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "241",
@@ -20917,7 +20917,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/skeleton#the-skeleton-prop",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "242",
@@ -21004,7 +21004,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/lightbox#gallery-with-video-caption-and-download",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "243",
@@ -21084,7 +21084,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/install-prompt#ios-instructions",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "244",
@@ -21165,7 +21165,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/install-prompt#native-prompt",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "245",
@@ -21273,7 +21273,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/record-list#apps",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "246",
@@ -21361,7 +21361,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/record-list#without-a-menu",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "247",
@@ -21462,7 +21462,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/record-list#phone-width",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "248",
@@ -21547,7 +21547,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/message-bubble#a-grouped-conversation",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "249",
@@ -21626,7 +21626,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/display/message-bubble#delivery-status",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "250",
@@ -21706,7 +21706,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/display/message-bubble#quote-and-reactions",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "251",
@@ -21794,7 +21794,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/conversation-item#inbox",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "252",
@@ -21877,7 +21877,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/audio-player#voice-messages",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "253",
@@ -21962,7 +21962,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/media-grid#mixed-media",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "254",
@@ -22051,7 +22051,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/virtual-list#chat-history",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "255",
@@ -22140,7 +22140,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/navigation/loading-boundary#fast-and-slow-loads",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "256",
@@ -22239,7 +22239,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/motion/basics#fade-rise",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "300",
@@ -22346,7 +22346,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/motion/text#split-text-reveal",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "301",
@@ -22450,7 +22450,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/motion/text#text-scramble",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "302",
@@ -22555,7 +22555,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/motion/text#odometer-roll",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "303",
@@ -22668,7 +22668,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/motion/text#infinite-marquee",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "304",
@@ -22778,7 +22778,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/motion/text#typewriter",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "305",
@@ -22880,7 +22880,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/motion/text#shine-sweep",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "306",
@@ -22987,7 +22987,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/motion/text#count-up",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "307",
@@ -23093,7 +23093,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/motion/text#blur-in",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "320",
@@ -23200,7 +23200,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/motion/scroll#staggered-reveal-on-scroll",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "321",
@@ -23305,7 +23305,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/motion/scroll#view-timeline-reveal",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "322",
@@ -23422,7 +23422,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/motion/scroll#parallax",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "323",
@@ -23524,7 +23524,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/motion/scroll#reading-progress-bar",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "324",
@@ -23626,7 +23626,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/motion/scroll#horizontal-scroll-section",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "325",
@@ -23733,7 +23733,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/motion/scroll#pinned-step-story",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "326",
@@ -23842,7 +23842,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/motion/scroll#scroll-linked-counter-and-chart-draw",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "340",
@@ -23949,7 +23949,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/motion/micro-interactions#magnetic-button",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "341",
@@ -24051,7 +24051,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/motion/micro-interactions#press-spring",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "342",
@@ -24156,7 +24156,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/motion/micro-interactions#morphing-toggle",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "343",
@@ -24261,7 +24261,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/motion/micro-interactions#like-burst",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "344",
@@ -24362,7 +24362,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/motion/micro-interactions#hold-to-confirm",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "345",
@@ -24469,7 +24469,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/motion/micro-interactions#copy-to-check",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "346",
@@ -24575,7 +24575,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/motion/micro-interactions#add-to-cart-fly",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "347",
@@ -24677,7 +24677,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/motion/micro-interactions#tilt-card",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "348",
@@ -24782,7 +24782,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/motion/micro-interactions#spring-switch",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "360",
@@ -24895,7 +24895,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/motion/transitions#shared-element",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "361",
@@ -24999,7 +24999,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/motion/transitions#flip-reorder",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "362",
@@ -25106,7 +25106,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/motion/transitions#height-spring",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "363",
@@ -25218,7 +25218,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/motion/transitions#tab-indicator",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "364",
@@ -25333,7 +25333,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/motion/transitions#stacked-toasts",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "365",
@@ -25439,7 +25439,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/motion/transitions#sheet-spring",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "366",
@@ -25555,7 +25555,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/motion/transitions#filter-list",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "380",
@@ -25656,7 +25656,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/motion/hero-ambient#cursor-spotlight",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "381",
@@ -25759,7 +25759,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/motion/hero-ambient#grid-ripple",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "382",
@@ -25862,7 +25862,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/motion/hero-ambient#animated-gradient-field",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "383",
@@ -25968,7 +25968,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/motion/hero-ambient#before-and-after-slider",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "384",
@@ -26071,7 +26071,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/motion/hero-ambient#cursor-trail",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "385",
@@ -26175,7 +26175,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/motion/hero-ambient#hero-intro-sequence",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "386",
@@ -26282,7 +26282,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/motion/hero-ambient#card-tilt-with-glare",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "387",
@@ -26365,7 +26365,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/checkbox#shift-range-selection",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "388",
@@ -26451,7 +26451,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/file-upload#external-trigger-no-list",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "389",
@@ -26537,7 +26537,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/text-field#hidden-label",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "400",
@@ -26639,7 +26639,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/navigation/menu#checkbox-and-radio-items",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "401",
@@ -26739,7 +26739,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/navigation/menu#submenus",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "402",
@@ -26838,7 +26838,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/navigation/menu#context-menu",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "420",
@@ -26924,7 +26924,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/combobox#multiple",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "421",
@@ -27007,7 +27007,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/combobox#creatable-tags",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "422",
@@ -27097,7 +27097,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/navigation/command-palette#async-results",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "430",
@@ -27191,7 +27191,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/foundation/drag-and-drop#sortable-list",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "431",
@@ -27285,7 +27285,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/foundation/drag-and-drop#board",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "432",
@@ -27376,7 +27376,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/foundation/drag-and-drop#drop-zones",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "433",
@@ -27481,7 +27481,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/data-table-groups#groups",
-			"needs": "@codeatlasdev/ui@5.3.0 + @tanstack/svelte-table"
+			"needs": "@codeatlasdev/ui@5.3.1 + @tanstack/svelte-table"
 		},
 		{
 			"id": "460",
@@ -27570,7 +27570,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/navigation/tabs#line",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "461",
@@ -27654,7 +27654,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/drawer#own-header",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "462",
@@ -27739,7 +27739,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/alert-dialog#type-to-confirm",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "470",
@@ -27829,7 +27829,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/navigation/popover#close-on-pick",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "480",
@@ -27921,7 +27921,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/app-shell#panel-width",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "481",
@@ -28028,7 +28028,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/app-shell#color-count-actions-and-reorder",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "482",
@@ -28113,7 +28113,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/surfaces/card#stacked-controls",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "490",
@@ -28199,7 +28199,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/toast#dedupe-and-replace-by-id",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "491",
@@ -28309,7 +28309,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/display/table#dense-pinned-and-grouped",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "492",
@@ -28396,7 +28396,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/toast#description-and-action",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "500",
@@ -28481,7 +28481,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/text-field#password",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "501",
@@ -28563,7 +28563,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/navigation/locale-switcher#basic",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "502",
@@ -28654,7 +28654,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/navigation/locale-switcher#in-header",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "530",
@@ -28751,7 +28751,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/app-shell#labels-search-slot-badges-and-more",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "531",
@@ -28848,7 +28848,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/app-shell#stage",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "540",
@@ -28929,7 +28929,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/display/heading#display-role",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "541",
@@ -29010,7 +29010,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/display/highlight#animated-and-static",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "542",
@@ -29095,7 +29095,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/display/strike-through#strike-and-rewrite",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "543",
@@ -29177,7 +29177,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/surfaces/surface#paper-grain",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "600",
@@ -29272,7 +29272,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/page-shell#reading-width-with-an-aside",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "601",
@@ -29361,7 +29361,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/app-shell#short-panel",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "610",
@@ -29460,7 +29460,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/page-frame#map-split-and-page",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "640",
@@ -29548,7 +29548,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/button#neutral-tone",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "641",
@@ -29631,7 +29631,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/progress#sizes",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "642",
@@ -29719,7 +29719,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/stat#stats-in-a-card",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "700",
@@ -29806,7 +29806,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/drawer#chromeless-full-bleed-on-phones",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "720",
@@ -29889,7 +29889,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/chip-group#wrapping-chips",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "721",
@@ -29977,7 +29977,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/chip-group#required-choice-with-error",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "760",
@@ -30074,7 +30074,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/kanban#leads-pipeline",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "761",
@@ -30171,7 +30171,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/kanban#money-total-per-column",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "780",
@@ -30255,7 +30255,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/theme-island#scoped-block",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "781",
@@ -30338,7 +30338,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/theme-island#full-page",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "800",
@@ -30428,7 +30428,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/map#themed-map",
-			"needs": "@codeatlasdev/ui@5.3.0 + maplibre-gl"
+			"needs": "@codeatlasdev/ui@5.3.1 + maplibre-gl"
 		},
 		{
 			"id": "840",
@@ -30523,7 +30523,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/auth-layout#flat-panel",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "841",
@@ -30607,7 +30607,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/password-strength#sign-up-field",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "842",
@@ -30691,7 +30691,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/password-strength#your-own-rule",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "843",
@@ -30789,7 +30789,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/turnstile#sign-in-form",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "844",
@@ -30878,7 +30878,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/splash-screen#boot",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "845",
@@ -30958,7 +30958,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/avatar#decorative",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "860",
@@ -31039,7 +31039,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/getting-started/preset-roles#status-tokens",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "861",
@@ -31120,7 +31120,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/foundation/typography#type-roles",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "880",
@@ -31214,7 +31214,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/button#component-tokens",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "881",
@@ -31321,7 +31321,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/empty-state#dense-crm-with-component-tokens",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "900",
@@ -31407,7 +31407,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/display/badge#inline-pill",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "901",
@@ -31493,7 +31493,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/button#responsive-keyboard-hint",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "902",
@@ -31579,7 +31579,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/button#align-between",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "910",
@@ -31668,7 +31668,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/dialog#configured-split",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "940",
@@ -31755,7 +31755,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/navigation/hover-card#profile-mention",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "941",
@@ -31840,7 +31840,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/navigation/hover-card#delays-side-and-bind-open",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "942",
@@ -31940,7 +31940,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/navigation/context-menu#file-menu",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "943",
@@ -32029,7 +32029,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/navigation/context-menu#one-menu-per-row",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "944",
@@ -32141,7 +32141,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/navigation/menubar#editor-menu-bar",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "945",
@@ -32232,7 +32232,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/navigation/menubar#bar-open-state",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "946",
@@ -32325,7 +32325,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/navigation/navigation-menu#marketing-header",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "947",
@@ -32416,7 +32416,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/navigation/navigation-menu#delays-and-alignment",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "960",
@@ -32501,7 +32501,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/image#ratio-and-fit",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "961",
@@ -32581,7 +32581,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/aspect-ratio#embed",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "962",
@@ -32672,7 +32672,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/resizable-panels#two-panels",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "963",
@@ -32762,7 +32762,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/resizable-panels#nested-and-saved",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "964",
@@ -32850,7 +32850,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/carousel#highlights",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "965",
@@ -32935,7 +32935,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/carousel#several-per-view",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "966",
@@ -33020,7 +33020,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/carousel#autoplay",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "980",
@@ -33110,7 +33110,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/button-group#text-icon-and-filled-groups",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "981",
@@ -33205,7 +33205,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/button-group#split-button-and-vertical",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "982",
@@ -33292,7 +33292,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/text-field#text-addons",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "983",
@@ -33382,7 +33382,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/text-field#button-addons",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "984",
@@ -33470,7 +33470,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/kpi-card#trend-tone",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "985",
@@ -33565,7 +33565,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/kpi-card#sparkline",
-			"needs": "@codeatlasdev/ui@5.3.0 + echarts"
+			"needs": "@codeatlasdev/ui@5.3.1 + echarts"
 		},
 		{
 			"id": "986",
@@ -33648,7 +33648,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/preview-stage#inline-content",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "987",
@@ -33728,7 +33728,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/preview-stage#a-whole-page",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "988",
@@ -33825,7 +33825,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/sound#hear-it",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "989",
@@ -33936,7 +33936,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/sound#components",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "990",
@@ -34018,7 +34018,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/color-field#brand-color",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "991",
@@ -34099,7 +34099,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/color-field#text-color",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "992",
@@ -34180,7 +34180,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/slider#label-and-number",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "993",
@@ -34275,7 +34275,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/concepts/viewport#viewport-simulator",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "994",
@@ -34365,7 +34365,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/concepts/viewport#a-hero-that-is-a-floor",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "995",
@@ -34463,7 +34463,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/concepts/viewport#a-form-with-the-keyboard-open",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "996",
@@ -34548,7 +34548,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/chip#scrolling-filter-row",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "997",
@@ -34644,7 +34644,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/sortable-list#pipeline-stages-editor",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "998",
@@ -34726,7 +34726,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/copy-field#single-line-icon-only-and-multiline",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "999",
@@ -34808,7 +34808,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/copy-field#masked",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5000",
@@ -34896,7 +34896,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/copy-field#show-once",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5001",
@@ -34992,7 +34992,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/toolbar#filter-bar",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5002",
@@ -35075,7 +35075,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/master-detail#inbox",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5003",
@@ -35171,7 +35171,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/centered-page#invite-and-consent",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5004",
@@ -35263,7 +35263,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/page-shell#icon-tile-count-and-title-extra",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5005",
@@ -35346,7 +35346,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/kpi-card#icon-tile",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5006",
@@ -35426,7 +35426,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/toggle#icon-only-ghost-small-and-disabled",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5007",
@@ -35508,7 +35508,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/avatar-group#avatar-group",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5008",
@@ -35586,7 +35586,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/avatar-group#group-sizes",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5017",
@@ -35693,7 +35693,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/form-page#form-with-a-preview-and-help-aside",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5018",
@@ -35773,7 +35773,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/rating#rating",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5019",
@@ -35856,7 +35856,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/chip-group#multiple-small",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5020",
@@ -35942,7 +35942,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/toolbar#composer-bar-overflow-menu",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5021",
@@ -36023,7 +36023,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/toolbar#filter-strip-overflow-scroll",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5022",
@@ -36104,7 +36104,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/surfaces/collapsible#flush-in-a-panel",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5023",
@@ -36188,7 +36188,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/surfaces/accordion#flush-in-a-panel",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5024",
@@ -36289,7 +36289,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/kanban#deals-page",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5025",
@@ -36393,7 +36393,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/master-detail#inbox-page",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5026",
@@ -36508,7 +36508,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/sortable-list#settings-page",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5027",
@@ -36624,7 +36624,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/record-list#record-page",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5028",
@@ -36708,7 +36708,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/time-picker#timepicker",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5029",
@@ -36795,7 +36795,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/month-picker#monthpicker",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5030",
@@ -36877,7 +36877,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/text-field#counter-and-warning-tone",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5031",
@@ -36960,7 +36960,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/text-area#soft-limit-and-threshold",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5032",
@@ -37051,7 +37051,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/date-picker#calendar-that-fills-its-container",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5033",
@@ -37137,7 +37137,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/clamped-text#posts-in-a-feed",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5034",
@@ -37239,7 +37239,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/wizard-form#three-step-form",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5035",
@@ -37330,7 +37330,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/navigation/context-menu#message-actions",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5036",
@@ -37422,7 +37422,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/navigation/navigation-menu#pill-bar-with-sections",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5037",
@@ -37525,7 +37525,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/property-list#deal-panel",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5038",
@@ -37623,7 +37623,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/editable-section#contact-section",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5039",
@@ -37717,7 +37717,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/editable-list#pipeline-stages-24-rows",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5040",
@@ -37811,7 +37811,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/consent-banner#choose",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5041",
@@ -37925,7 +37925,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/getting-started/admin-list-recipe#wide",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5042",
@@ -37995,7 +37995,7 @@
 			"imports": [],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/getting-started/admin-list-recipe#phone",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5043",
@@ -38079,7 +38079,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/data-table-large#5-000-rows-editable",
-			"needs": "@codeatlasdev/ui@5.3.0 + @tanstack/svelte-table"
+			"needs": "@codeatlasdev/ui@5.3.1 + @tanstack/svelte-table"
 		},
 		{
 			"id": "5044",
@@ -38165,7 +38165,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/spreadsheet-grid#price-table",
-			"needs": "@codeatlasdev/ui@5.3.0 + @tanstack/svelte-table"
+			"needs": "@codeatlasdev/ui@5.3.1 + @tanstack/svelte-table"
 		},
 		{
 			"id": "5045",
@@ -38279,7 +38279,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/virtual-list#team-channel-10-000-messages",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5046",
@@ -38366,7 +38366,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/emoji-picker#reaction-picker",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5047",
@@ -38463,7 +38463,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/message-composer#chat-composer",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5048",
@@ -38555,7 +38555,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/message-row#a-flat-thread",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5049",
@@ -38656,7 +38656,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/getting-started/admin-list-recipe#status-card",
-			"needs": "@codeatlasdev/ui@5.3.0 + echarts"
+			"needs": "@codeatlasdev/ui@5.3.1 + echarts"
 		},
 		{
 			"id": "5050",
@@ -38732,7 +38732,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/empty-state#all-ten-scenes",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5051",
@@ -38813,7 +38813,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/empty-state#sizes",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5052",
@@ -38892,7 +38892,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/install-prompt#steps-by-browser-and-system",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5053",
@@ -38990,7 +38990,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/canvas#journey",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5054",
@@ -39077,7 +39077,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/whiteboard#launch-board",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5055",
@@ -39159,7 +39159,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/collection-group#one-full-queue-four-empty",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5056",
@@ -39258,7 +39258,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/boundary#rows-nothing-failure",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5057",
@@ -39343,7 +39343,7 @@
 			],
 			"interactive": false,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/screen#a-deal",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5058",
@@ -39464,7 +39464,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/screen-recipes#a-deal",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5059",
@@ -39578,7 +39578,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/screen-recipes#deals",
-			"needs": "@codeatlasdev/ui@5.3.0 + @tanstack/svelte-table"
+			"needs": "@codeatlasdev/ui@5.3.1 + @tanstack/svelte-table"
 		},
 		{
 			"id": "5060",
@@ -39674,7 +39674,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/screen-recipes#pipeline",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5061",
@@ -39785,7 +39785,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/screen-recipes#this-month",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5062",
@@ -39893,7 +39893,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/screen-recipes#notifications",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5063",
@@ -40000,7 +40000,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/screen-recipes#edit-deal",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5064",
@@ -40109,7 +40109,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/screen-recipes#new-deal",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5065",
@@ -40214,7 +40214,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/screen-recipes#inbox",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5066",
@@ -40316,7 +40316,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/screen-recipes#review-proposal",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5067",
@@ -40407,7 +40407,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/screen-recipes#welcome-back",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5068",
@@ -40524,7 +40524,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/app-shell#sidebar",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5069",
@@ -40616,7 +40616,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/sheet#snap-points",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5070",
@@ -40705,7 +40705,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/icon-tile#one-colour-per-kind",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5071",
@@ -40792,7 +40792,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/copy-button#in-a-table",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5072",
@@ -40874,7 +40874,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/radio#theme-tiles",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5073",
@@ -40973,7 +40973,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/aside-split#a-record-s-tab",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5074",
@@ -41063,7 +41063,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/feed-list#conversation-list",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5075",
@@ -41157,7 +41157,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/floating-window#assistant-window",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5076",
@@ -41251,7 +41251,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/feedback/print-viewer#order-preview",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5077",
@@ -41329,7 +41329,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/ai-chat#tool-trace",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5078",
@@ -41413,7 +41413,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/find-bar#find-in-messages",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5079",
@@ -41493,7 +41493,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/dictation-button#dictate-a-message",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5080",
@@ -41577,7 +41577,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/file-upload#upload-reorder-and-cover",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5081",
@@ -41659,7 +41659,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/summary-line#today",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5082",
@@ -41764,7 +41764,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/data-table-url#orders-list",
-			"needs": "@codeatlasdev/ui@5.3.0 + @tanstack/svelte-table"
+			"needs": "@codeatlasdev/ui@5.3.1 + @tanstack/svelte-table"
 		},
 		{
 			"id": "5083",
@@ -41847,7 +41847,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/spreadsheet-grid#editable-shape",
-			"needs": "@codeatlasdev/ui@5.3.0 + @tanstack/svelte-table"
+			"needs": "@codeatlasdev/ui@5.3.1 + @tanstack/svelte-table"
 		},
 		{
 			"id": "5084",
@@ -41929,7 +41929,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/charts/heatmap#matrix-of-states",
-			"needs": "@codeatlasdev/ui@5.3.0 + echarts"
+			"needs": "@codeatlasdev/ui@5.3.1 + echarts"
 		},
 		{
 			"id": "5085",
@@ -42014,7 +42014,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/money-input#saving-in-place",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5086",
@@ -42091,7 +42091,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/date-picker#range-as-a-button",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5087",
@@ -42168,7 +42168,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/switch#with-a-description",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5088",
@@ -42248,7 +42248,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/select#colour-swatches",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5089",
@@ -42325,7 +42325,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/number-field#never-empty",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5090",
@@ -42405,7 +42405,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/date-picker#bound-to-text",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5091",
@@ -42482,7 +42482,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/checkbox-group#cards",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5092",
@@ -42575,7 +42575,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/list-item#payments",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5093",
@@ -42651,7 +42651,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/list-item#reorderable",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5094",
@@ -42729,7 +42729,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/step-wizard#saving-each-item",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5095",
@@ -42809,7 +42809,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/layout/auth-layout#sign-in",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5096",
@@ -42886,7 +42886,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/combobox#on-the-page",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5097",
@@ -42963,7 +42963,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/navigation/stepper#stages-of-a-record-dots-and-bar",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5098",
@@ -43046,7 +43046,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/inputs/text-field#large-for-public-forms",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		},
 		{
 			"id": "5099",
@@ -43150,7 +43150,7 @@
 			],
 			"interactive": true,
 			"demo": "https://ui.codeatlas.com.br/docs/display/ai-chat#a-conversation",
-			"needs": "@codeatlasdev/ui@5.3.0"
+			"needs": "@codeatlasdev/ui@5.3.1"
 		}
 	]
 }

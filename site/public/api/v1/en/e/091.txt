@@ -7,7 +7,7 @@ Spec:
 - `photo` is a `data:image/svg+xml;utf8,` URL built with `encodeURIComponent`, 640 by 400
 - Trigger is a `<button type="button" class="thumb"` with the picture and the words View photo
 Tags: lightbox, image, preview, modal, alt-text
-Needs: @codeatlasdev/ui@5.3.0
+Needs: @codeatlasdev/ui@5.3.1
 Components: Lightbox
 Live demo: https://ui.codeatlas.com.br/docs/feedback/lightbox#open-from-a-button
 

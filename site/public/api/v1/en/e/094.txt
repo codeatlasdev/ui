@@ -6,7 +6,7 @@ Spec:
 - `<Progress indeterminate label={job.detail} />` once per job in `jobs`
 - Name and detail sit above each bar, inside one `Card`
 Tags: progress, indeterminate, loading, sync, label
-Needs: @codeatlasdev/ui@5.3.0
+Needs: @codeatlasdev/ui@5.3.1
 Components: Card, Progress, Stack
 Live demo: https://ui.codeatlas.com.br/docs/feedback/progress#indeterminate
 

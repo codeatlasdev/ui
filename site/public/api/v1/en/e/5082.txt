@@ -8,7 +8,7 @@ Spec:
 - `sortableHeaders`, `meta: { align: "end" }` and `footer` need no header components or CSS
 - `refreshing={refetching}` never dims rows
 Tags: orders-list, server-table, url-state, bulk-actions, totals
-Needs: @codeatlasdev/ui@5.3.0 + @tanstack/svelte-table
+Needs: @codeatlasdev/ui@5.3.1 + @tanstack/svelte-table
 Components: Badge, Button, Drawer, PropertyList, PropertyRow, DataTable, DataTableFacetedFilter
 Live demo: https://ui.codeatlas.com.br/docs/display/data-table-url#orders-list
 

@@ -7,7 +7,7 @@ Spec:
 - The `aside` snippet is a `Card` with a status `Badge` and a `PropertyList`; its title and Contact row follow the fields
 - Side by side from 64rem of its own width; the aside goes below the form under that
 Tags: aside, split, layout, record, sticky, summary
-Needs: @codeatlasdev/ui@5.3.0
+Needs: @codeatlasdev/ui@5.3.1
 Components: AsideSplit, Badge, Card, FormSection, PropertyList, PropertyRow, TextField
 Live demo: https://ui.codeatlas.com.br/docs/layout/aside-split#a-record-s-tab
 

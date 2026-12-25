@@ -7,7 +7,7 @@ Spec:
 - The address keeps to one line and ends in an ellipsis when the column is narrow
 - A status `Badge` with a dot and an end-aligned visits column complete the row
 Tags: copy, clipboard, table, inline, link
-Needs: @codeatlasdev/ui@5.3.0
+Needs: @codeatlasdev/ui@5.3.1
 Components: Badge, CopyText, SimpleTable
 Live demo: https://ui.codeatlas.com.br/docs/inputs/copy-button#in-a-table
 

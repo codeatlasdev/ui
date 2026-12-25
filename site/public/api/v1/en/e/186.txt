@@ -10,7 +10,7 @@ Spec:
 - Composer is `<TextField label="Message" placeholder="Write something…" />`
 - The trigger sits in a `Card` with the last message
 Tags: mobile-pane, chat, mobile, icon-button, text-field, conversation
-Needs: @codeatlasdev/ui@5.3.0
+Needs: @codeatlasdev/ui@5.3.1
 Components: MobilePane, Button, Card, IconButton, TextField
 Live demo: https://ui.codeatlas.com.br/docs/layout/mobile-pane#chat
 

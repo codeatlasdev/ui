@@ -8,7 +8,7 @@ Spec:
 - `{ type: 'document', src: '#', title: 'invoice-0412.pdf', size: '84 KB' }`
 - `const art = (hue: number, sun: number)` draws inline SVG landscapes
 Tags: media-grid, gallery, chat, lightbox, attachments
-Needs: @codeatlasdev/ui@5.3.0
+Needs: @codeatlasdev/ui@5.3.1
 Components: MediaGrid
 Live demo: https://ui.codeatlas.com.br/docs/display/media-grid#mixed-media
 

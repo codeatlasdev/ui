@@ -13,7 +13,7 @@ Spec:
 - `<Controls />`
 Names: Canvas | Mapa infinito | Lienzo infinito
 Tags: canvas, nodes, edges, zoom, pan, minimap, graph, flow, journey
-Needs: @codeatlasdev/ui@5.3.0
+Needs: @codeatlasdev/ui@5.3.1
 Components: Background, Canvas, CanvasPanel, Controls
 Live demo: https://ui.codeatlas.com.br/docs/display/canvas#journey
 
