@@ -57,6 +57,8 @@ export const collections = {
 			headlineNumbers: z.array(headlineNumber).default([]),
 			/** Observable behaviour changes (there is no breaking change in a minor, so this is the honest list of what moves). */
 			behaviour: z.array(behaviour).default([]),
+			/** Versions tagged and never published, whose changes this release carries. */
+			carries: z.array(z.string()).default([]),
 			/** Description for the page and its social card. */
 			description: z.string(),
 		}),

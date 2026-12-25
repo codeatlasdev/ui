@@ -1,0 +1,56 @@
+---
+// A row of small drawings that explain one thing step by step. Each is a <Panel> with its caption in HTML, so the text
+// keeps its size on a phone instead of shrinking with one wide drawing. Two by two: the steps come in fours. What moves
+// plays once, when the row is on screen; the markup is the final state, so nothing is missing without script or motion.
+interface Props {
+	/** What the row shows, for a reader who cannot see it. */
+	label: string;
+}
+const { label } = Astro.props;
+---
+<ul class="strip" aria-label={label}><slot /></ul>
+
+<style is:global>
+	.strip {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: var(--ca-space-5) var(--ca-space-4);
+	}
+	.ca-prose .strip {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.fig:has(> .strip) {
+		padding: var(--ca-space-4);
+		overflow: visible;
+	}
+	/* Paused at the first frame until the row is seen. */
+	@media (prefers-reduced-motion: no-preference) {
+		.strip[data-wait] * {
+			animation-play-state: paused;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.strip * {
+			animation: none;
+		}
+	}
+</style>
+
+<script>
+	const seen = new IntersectionObserver(
+		(entries) => {
+			for (const { isIntersecting, target } of entries) {
+				if (!isIntersecting) continue;
+				target.removeAttribute("data-wait");
+				seen.unobserve(target);
+			}
+		},
+		{ threshold: 0.35 }
+	);
+	for (const strip of document.querySelectorAll(".strip")) {
+		strip.setAttribute("data-wait", "");
+		seen.observe(strip);
+	}
+</script>

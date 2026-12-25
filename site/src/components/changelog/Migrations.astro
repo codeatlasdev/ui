@@ -5,6 +5,7 @@ import { CodeSnippet } from "@codeatlasdev/ui/code";
 // One row per entry: what changed, what to do, and the code the CLI looks for. Grouped by area so a reader finds the
 // part of their app that moves, and scanned as a table, not read as a stack of cards.
 import { readFileSync } from "node:fs";
+import { MINOR_AREAS } from "~/lib/changelog/minor-areas";
 
 interface Entry {
 	id: string;
@@ -13,14 +14,20 @@ interface Entry {
 	replacement: string;
 	codemod: string;
 	note: string;
+	since?: string;
 }
 interface Props {
 	major: number;
+	/** The minors of that major to list. Absent: the major itself. */
+	since?: string[];
+	from?: string;
+	to?: string;
 }
-const { major } = Astro.props;
-const file = JSON.parse(readFileSync(`../packages/ui/migrations/${major}.json`, "utf8")) as { entries: Entry[] };
+const { major, since, from = String(major - 1), to = String(major) } = Astro.props;
+const registry = JSON.parse(readFileSync(`../packages/ui/migrations/${major}.json`, "utf8")) as { entries: Entry[] };
+const entries = registry.entries.filter((e) => (since ? e.since && since.includes(e.since) : !e.since));
 
-const AREAS: [string, RegExp][] = [
+const AREAS: [string, RegExp][] = since ? MINOR_AREAS : [
 	["Colour and contrast", /^v\d+-(bubble|solved|dark)/],
 	["Text that never gets cut", /^v\d+-(text|display|nav-labels|measure)/],
 	["Layout and navigation", /^v\d+-(tabs|segmented|docsshell|pageshell|rail)/],
@@ -31,7 +38,7 @@ const AREAS: [string, RegExp][] = [
 ];
 const areaOf = (id: string) => AREAS.find(([, re]) => re.test(id))?.[0] ?? "Other";
 const groups = new Map<string, Entry[]>();
-for (const e of file.entries) groups.set(areaOf(e.id), [...(groups.get(areaOf(e.id)) ?? []), e]);
+for (const e of entries) groups.set(areaOf(e.id), [...(groups.get(areaOf(e.id)) ?? []), e]);
 const ordered = [...AREAS.map(([a]) => a), "Other"].filter((a) => groups.has(a));
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -44,11 +51,11 @@ const sentence = (s: string) => {
 ---
 <div class="mig">
 	<p class="mig__lead">
-		{file.entries.length} changes you can observe in an app that did nothing, in {ordered.length} areas. Each one has its
+		{entries.length} changes you can observe in an app that did nothing, in {ordered.length} areas. Each one has its
 		<code>id</code>. This command lists the ones your code touches, file by file. The MCP tool
 		<code>get_migration</code> gives an agent the same list.
 	</p>
-	<CodeSnippet client:visible code={`bunx @codeatlasdev/ui migrate --from ${major - 1} --to ${major}`} language="bash" />
+	<CodeSnippet client:visible code={`bunx @codeatlasdev/ui migrate --from ${from} --to ${to}${since ? " src" : ""}`} language="bash" />
 	<nav class="mig__toc" aria-label="Areas">
 		{ordered.map((a) => <a href={`#mig-${a.toLowerCase().replace(/[^a-z]+/g, "-")}`}>{a} <span>{groups.get(a)?.length}</span></a>)}
 	</nav>
@@ -56,7 +63,7 @@ const sentence = (s: string) => {
 		<section class="mig__group" aria-labelledby={`mig-${a.toLowerCase().replace(/[^a-z]+/g, "-")}`}>
 			<h3 id={`mig-${a.toLowerCase().replace(/[^a-z]+/g, "-")}`}>{a}</h3>
 			<details class="fold">
-			<summary>{groups.get(a)?.length} {groups.get(a)?.length === 1 ? "change" : "changes"}: {groups.get(a)?.map((e) => e.id.replace(/^v\d+-/, "")).join(", ")}</summary>
+			<summary>{groups.get(a)?.length} {groups.get(a)?.length === 1 ? "change" : "changes"}: {groups.get(a)?.map((e) => e.id.replace(/^v\d+-/, "").replaceAll("-", " ")).join(", ")}</summary>
 			<ul class="mig__rows">
 				{groups.get(a)?.map((e) => (
 					<li class="mig__row" id={e.id}>
@@ -64,7 +71,7 @@ const sentence = (s: string) => {
 							<p set:html={inline(e.note)} />
 							<p class="mig__meta">{e.selector.split(/, | \/ /).map((part) => <><code>{part}</code>{" "}</>)} <a href={`#${e.id}`} class="mig__id">{e.id}</a></p>
 						</div>
-						<p class="mig__do"><span class="mig__do-label">{e.kind === "rename" ? "Rename" : "To keep the old behaviour"}</span> <span set:html={inline(sentence(e.replacement))} /></p>
+						<p class="mig__do"><span class="mig__do-label">{since ? "What to do" : e.kind === "rename" ? "Rename" : "To keep the old behaviour"}</span> <span set:html={inline(sentence(e.replacement))} /></p>
 					</li>
 				))}
 			</ul>

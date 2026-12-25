@@ -1,0 +1,63 @@
+---
+// One drawing of a <Strip>: a box of `w` by `h` units in the drawing language of <Scene>, and its caption.
+interface Props {
+	/** The caption's first words, in bold. */
+	title: string;
+	/** Marks the drawing of what used to happen. */
+	before?: boolean;
+	w?: number;
+	h?: number;
+}
+const { title, before = false, w = 200, h = 200 } = Astro.props;
+---
+<li class="panel" data-before={before ? "" : undefined}>
+	<svg class="cs panel__art" viewBox={`0 0 ${w} ${h}`} aria-hidden="true" preserveAspectRatio="xMidYMid meet"><slot name="art" /></svg>
+	<p class="panel__cap"><strong>{title}</strong> <slot /></p>
+</li>
+
+<style is:global>
+	.ca-prose .panel {
+		display: grid;
+		align-content: start;
+		gap: var(--ca-space-3);
+		margin: 0;
+	}
+	.panel__art {
+		border-radius: var(--ca-radius-md);
+		background: var(--ca-surface-sunken);
+		overflow: clip;
+	}
+	.ca-prose .panel__cap {
+		margin: 0;
+		color: var(--ca-text-secondary);
+		font-size: var(--ca-font-size-body2);
+		line-height: 1.45;
+		text-wrap: pretty;
+	}
+	.panel__cap strong {
+		display: block;
+		color: var(--ca-text-primary);
+	}
+	/* The shapes of these drawings: tones instead of outlines, like the look the release adds. */
+	.p-paper { fill: var(--ca-surface-raised); }
+	.p-tone { fill: color-mix(in oklab, var(--ca-text-primary) 9%, transparent); }
+	.p-tone2 { fill: color-mix(in oklab, var(--ca-text-primary) 18%, transparent); }
+	.p-ink { fill: var(--ca-text-primary); }
+	.p-paperink { fill: var(--ca-surface-raised); }
+	.p-accent { fill: var(--ca-brand-main); }
+	.p-tint { fill: color-mix(in oklab, var(--ca-brand-main) 22%, var(--ca-surface-raised)); }
+	.p-good { fill: var(--ca-semantic-success); }
+	.p-bad { fill: var(--ca-semantic-error); }
+	.p-badtint { fill: color-mix(in oklab, var(--ca-semantic-error) 20%, var(--ca-surface-raised)); }
+	.p-edge { fill: none; stroke: color-mix(in oklab, var(--ca-text-primary) 26%, transparent); stroke-width: 1.5; }
+	.p-stroke { fill: none; stroke: var(--ca-text-primary); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+	.p-stroke--accent { stroke: var(--ca-brand-main); }
+	.p-stroke--good { stroke: var(--ca-semantic-success); }
+	.p-stroke--bad { stroke: var(--ca-semantic-error); }
+	.p-stroke--paper { stroke: var(--ca-surface-raised); }
+	.p-dash { stroke-dasharray: 4 4; }
+	@media (forced-colors: active) {
+		.panel__art { border: var(--ca-border-width) solid CanvasText; }
+		.p-stroke, .p-edge { stroke: CanvasText; }
+	}
+</style>

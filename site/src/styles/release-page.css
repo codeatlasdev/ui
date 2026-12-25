@@ -74,7 +74,3 @@
 		grid-template-areas: "title" "body" "fix";
 	}
 }
-.post__md {
-	white-space: pre-wrap;
-	overflow-wrap: anywhere;
-}

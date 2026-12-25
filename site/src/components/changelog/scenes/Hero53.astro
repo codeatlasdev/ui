@@ -1,0 +1,86 @@
+---
+// Hero of release 5.3: an app in the soft look, told apart by tone and one warm colour, and the phone in front of it
+// with the chat the release adds: a question, an answer with its source, the request to act and the keyboard under it.
+// Plays once in the post; the markup is the last frame.
+import Scene from "../Scene.astro";
+
+interface Props {
+	version?: string;
+	decorative?: boolean;
+}
+const { decorative = false } = Astro.props;
+const bars = [38, 56, 44, 70, 62, 88, 78, 104];
+const keys = [0, 1, 2].flatMap((r) => Array.from({ length: 9 - r }, (_, i) => ({ x: 443 + r * 8 + i * 16.6, y: 272 + r * 18 })));
+---
+<Scene
+	{decorative}
+	class:list={["h53", { "h53--live": !decorative }]}
+	title="Release 5.3: an AI chat in your app, on a phone that behaves"
+	desc="An app window drawn in soft tones: a side bar, three figures, a chart with its last bar in the brand colour, and a list. In front of it stands a phone with a chat: the person asks for a refund, the agent answers with a numbered source, then shows a card that asks before it acts, with Deny and Approve. The keyboard is open and the field sits right above it."
+>
+	<!-- The app, in tones -->
+	<rect x="20" y="34" width="440" height="296" rx="18" class="p-paper h53-shadow" />
+	<path d="M20 52a18 18 0 0 1 18-18h64v296H38a18 18 0 0 1-18-18Z" class="p-tone" />
+	<circle cx="42" cy="60" r="9" class="p-accent" />
+	{[92, 116, 140, 164, 188].map((y, i) => (
+		<g>{i === 1 && <rect x="30" y={y - 9} width="62" height="22" rx="8" class="p-ink" />}<rect x="40" y={y - 1} width={[34, 40, 28, 42, 30][i]} height="6" rx="3" class={i === 1 ? "p-paper" : "p-tone2"} /></g>
+	))}
+	<rect x="122" y="54" width="104" height="12" rx="6" class="p-ink" />
+	<rect x="122" y="74" width="150" height="7" rx="3.5" class="p-tone2" />
+	<rect x="344" y="52" width="66" height="26" rx="13" class="p-ink" /><rect x="360" y="62" width="34" height="6" rx="3" class="p-paper" />
+	{[0, 1, 2].map((i) => (
+		<g>
+			<rect x={122 + i * 100} y="98" width="90" height="56" rx="12" class="p-tone" />
+			<rect x={134 + i * 100} y="111" width="38" height="6" rx="3" class="p-tone2" />
+			<rect x={134 + i * 100} y="126" width={[52, 44, 58][i]} height="13" rx="6.5" class="p-ink" />
+		</g>
+	))}
+	<rect x="122" y="168" width="290" height="142" rx="14" class="p-tone" />
+	{bars.map((h, i) => <rect x={138 + i * 33} y={296 - h} width="20" height={h} rx="7" class:list={["h53-bar", i === 7 ? "p-accent" : "p-tone2"]} style={`--i:${i}`} />)}
+
+	<!-- The phone -->
+	<rect x="426" y="16" width="176" height="330" rx="30" class="p-ink h53-shadow" />
+	<clipPath id={decorative ? "h53-screen-c" : "h53-screen"}><rect x="433" y="23" width="162" height="316" rx="24" /></clipPath>
+	<g clip-path={`url(#${decorative ? "h53-screen-c" : "h53-screen"})`}>
+		<rect x="433" y="23" width="162" height="316" class="p-paper" />
+		<circle cx="454" cy="48" r="8" class="p-accent" /><rect x="468" y="44" width="52" height="8" rx="4" class="p-ink" />
+		<g class="h53-step" style="--n:0">
+			<rect x="494" y="68" width="88" height="24" rx="12" class="p-tint" /><rect x="506" y="77" width="62" height="6" rx="3" class="p-ink" />
+		</g>
+		<g class="h53-step" style="--n:1">
+			<rect x="446" y="104" width="122" height="6" rx="3" class="p-tone2" /><rect x="446" y="116" width="84" height="6" rx="3" class="p-tone2" />
+			<rect x="535" y="111" width="17" height="15" rx="5" class="p-tone" /><text x="543.5" y="122.5" class="cs-mono cs-mid">1</text>
+		</g>
+		<g class="h53-step" style="--n:2">
+			<rect x="444" y="136" width="140" height="84" rx="14" class="p-tone" />
+			<rect x="456" y="148" width="72" height="8" rx="4" class="p-ink" />
+			<rect x="456" y="163" width="104" height="6" rx="3" class="p-tone2" />
+			<rect x="456" y="184" width="54" height="24" rx="12" class="p-tone2" /><rect x="470" y="193" width="26" height="6" rx="3" class="p-ink" />
+			<rect x="518" y="184" width="54" height="24" rx="12" class="p-ink h53-yes" /><path d="m538 196 5 5 9-10" class="p-stroke p-stroke--paper" />
+		</g>
+		<g class="h53-kb">
+			<rect x="433" y="226" width="162" height="120" class="p-paper" />
+			<rect x="442" y="231" width="144" height="26" rx="13" class="p-tone" />
+			<path d="M456 238v12" class="p-stroke p-stroke--accent" /><circle cx="573" cy="244" r="9" class="p-ink" /><path d="M573 248v-8m-3.5 3 3.5-3 3.5 3" class="p-stroke p-stroke--paper h53-thin" />
+			<rect x="433" y="264" width="162" height="82" class="p-tone2" />
+			{keys.map((k) => <rect x={k.x} y={k.y} width="13" height="14" rx="3.5" class="p-paper" />)}
+		</g>
+	</g>
+</Scene>
+
+<style is:global>
+	/* Distances in the units of the drawing. */
+	.h53 { --hero-kb: 76px; --hero-step: 10px; --hero-drop: 10px; --hero-blur: 18px; }
+	.h53-shadow { filter: drop-shadow(0 var(--hero-drop) var(--hero-blur) color-mix(in oklab, var(--ca-scrim-color) 32%, transparent)); }
+	.h53 .h53-thin { stroke-width: 1.6; }
+	@media (prefers-reduced-motion: no-preference) {
+		.h53--live .h53-bar { transform-box: fill-box; transform-origin: bottom; animation: h53-grow 0.6s calc(0.2s + var(--i) * 60ms) var(--ca-ease-decelerate) both; }
+		.h53--live .h53-kb { animation: h53-kb 0.6s 0.5s var(--ca-ease-decelerate) both; }
+		.h53--live .h53-step { animation: h53-step 0.5s calc(1.1s + var(--n) * 0.7s) var(--ca-ease-decelerate) both; }
+		.h53--live .h53-yes { transform-box: fill-box; transform-origin: center; animation: h53-yes 0.5s 3.5s both; }
+	}
+	@keyframes h53-grow { from { scale: 1 0; } }
+	@keyframes h53-kb { from { translate: 0 var(--hero-kb); } }
+	@keyframes h53-step { from { opacity: 0; translate: 0 var(--hero-step); } }
+	@keyframes h53-yes { 45% { scale: 0.86; } }
+</style>

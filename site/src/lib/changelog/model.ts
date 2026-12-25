@@ -97,6 +97,8 @@ export interface PostMeta {
 	highlights: Highlight[];
 	headlineNumbers: HeadlineNumber[];
 	behaviour: BehaviourChange[];
+	/** Versions tagged and never published, whose changes this release carries: they have no page of their own. */
+	carries?: string[];
 }
 
 /** Everything a consumer needs to draw one release, whatever the sources had. */
@@ -116,6 +118,7 @@ export interface ReleasePage {
 	data: ReleaseData | null;
 	/** The release has a hand-written post. */
 	hasPost: boolean;
+	carries: string[];
 	/** `CHANGELOG.md` body of the version, markdown (Changesets format), used when there is no data file or as the changeset list. */
 	changelogMd: string;
 }
@@ -142,21 +145,6 @@ export function cmpVersionDesc(a: string, b: string): number {
 	}
 	if (!x[4] || !y[4]) return Number(!!x[4]) - Number(!!y[4]);
 	return (y[4] as string).localeCompare(x[4] as string, "en", { numeric: true });
-}
-
-/** Counts shown on the index card, from the generated data (or the changeset count alone when there is none). */
-export function countsOf(data: ReleaseData | null, changelogMd: string): ReleasePage["counts"] {
-	const changesets = data
-		? data.changesets.major + data.changesets.minor + data.changesets.patch
-		: (changelogMd.match(/^- [0-9a-f]{7}:/gm)?.length ?? 0);
-	if (!data) return { changes: 0, features: 0, fixes: 0, prs: 0, changesets };
-	return {
-		changes: data.changes.length,
-		features: data.changes.filter((c) => c.kind === "feat").length,
-		fixes: data.changes.filter((c) => c.kind === "fix").length,
-		prs: new Set(data.changes.map((c) => c.pr)).size,
-		changesets,
-	};
 }
 
 /** Changes grouped by area in `AREAS` order; empty areas are dropped, rows inside keep their landing order (newest first). */

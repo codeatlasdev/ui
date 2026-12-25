@@ -102,7 +102,8 @@ describe.each(files)("post %s", (file) => {
 		expect(md).toContain(`# @codeatlasdev/ui ${meta.version}`);
 		expect(md).toContain("Conditions:");
 		expect(md).not.toMatch(/<(Live|Fig|Compare|Section|Bench)\b/);
-		expect(md).toContain("## All changes");
+		// The list comes from the pull requests, or from the changesets when a release has no data file.
+		expect(md).toContain(page?.data ? "## All changes" : "## Changesets");
 	});
 });
 

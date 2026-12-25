@@ -1,0 +1,99 @@
+---
+// The phone in 5.3: what the keyboard, Back and a finger do to a layer. The first phone is what happened before.
+import Panel from "../Panel.astro";
+import Strip from "../Strip.astro";
+
+/** Three rows of keys. */
+const keys = [0, 1, 2].flatMap((r) => Array.from({ length: 7 }, (_, i) => ({ x: 47 + i * 15.4 + (r === 1 ? 3 : 0), y: 190 + r * 17 })));
+---
+<Strip label="Four phones: a field hidden under the keyboard, the same field kept in view, Back closing a sheet at the first press, and a drawer following the finger">
+	<Panel title="Before: typing blind." before h={260}>
+		<Fragment slot="art">
+			<rect x="40" y="10" width="120" height="240" rx="20" class="p-tone" />
+			<path d="M40 56a16 16 0 0 1 16-16h88a16 16 0 0 1 16 16V230a20 20 0 0 1-20 20H60a20 20 0 0 1-20-20Z" class="p-paper" />
+			<rect x="54" y="56" width="46" height="7" rx="3.5" class="p-ink" />
+			<rect x="54" y="78" width="92" height="22" rx="7" class="p-tone" />
+			<rect x="54" y="108" width="92" height="22" rx="7" class="p-tone" />
+			<rect x="54" y="138" width="92" height="22" rx="7" class="p-tone" />
+			<path d="M40 178H160V230a20 20 0 0 1-20 20H60a20 20 0 0 1-20-20Z" class="p-tone2" />
+			{keys.map((k) => <rect x={k.x} y={k.y} width="12" height="12" rx="3" class="p-paper" />)}
+			<rect x="54" y="192" width="92" height="24" rx="7" class="p-badtint" />
+			<rect x="54" y="192" width="92" height="24" rx="7" class="p-stroke p-stroke--bad p-dash" />
+			<path d="M62 204h26" class="p-stroke p-stroke--bad" />
+		</Fragment>
+		The field you tapped sat behind the keyboard, and the title could leave the screen.
+	</Panel>
+	<Panel title="Now: the field stays in view." h={260}>
+		<Fragment slot="art">
+			<rect x="40" y="10" width="120" height="240" rx="20" class="p-tone" />
+			<path d="M40 36a16 16 0 0 1 16-16h88a16 16 0 0 1 16 16V230a20 20 0 0 1-20 20H60a20 20 0 0 1-20-20Z" class="p-paper" />
+			<g class="ph-up">
+				<rect x="54" y="66" width="92" height="22" rx="7" class="p-tone" />
+				<rect x="54" y="96" width="92" height="22" rx="7" class="p-tone" />
+				<rect x="54" y="130" width="92" height="26" rx="7" class="p-tint" />
+				<rect x="54" y="130" width="92" height="26" rx="7" class="p-stroke p-stroke--accent" />
+				<path d="M62 143h30M97 137v12" class="p-stroke" />
+			</g>
+			<rect x="40" y="36" width="120" height="22" class="p-paper" />
+			<rect x="54" y="38" width="46" height="7" rx="3.5" class="p-ink" />
+			<path d="m138 37 8 8m0-8-8 8" class="p-stroke" />
+			<g class="ph-kb">
+				<path d="M40 178H160V230a20 20 0 0 1-20 20H60a20 20 0 0 1-20-20Z" class="p-tone2" />
+				{keys.map((k) => <rect x={k.x} y={k.y} width="12" height="12" rx="3" class="p-paper" />)}
+			</g>
+		</Fragment>
+		The title and the close button too, in a <code>Sheet</code>, a <code>Dialog</code> or a <code>Drawer</code>.
+	</Panel>
+	<Panel title="Back closes what is open." h={260}>
+		<Fragment slot="art">
+			<rect x="40" y="10" width="120" height="240" rx="20" class="p-paper" />
+			<rect x="54" y="30" width="52" height="8" rx="4" class="p-ink" />
+			{[52, 78, 104, 130].map((y) => <rect x="54" y={y} width="92" height="18" rx="6" class="p-tone" />)}
+			<g class="ph-sheet">
+				<path d="M40 176a16 16 0 0 1 16-16h88a16 16 0 0 1 16 16v54a20 20 0 0 1-20 20H60a20 20 0 0 1-20-20Z" class="p-tint" />
+				<rect x="88" y="167" width="24" height="4" rx="2" class="p-tone2" />
+				<rect x="54" y="184" width="60" height="7" rx="3.5" class="p-ink" />
+				<rect x="54" y="200" width="92" height="18" rx="6" class="p-paper" />
+			</g>
+			<circle cx="40" cy="150" r="17" class="p-ink ph-press" />
+			<path d="m44 142-9 8 9 8" class="p-stroke p-stroke--paper" />
+		</Fragment>
+		On Android it takes one press. It took two.
+	</Panel>
+	<Panel title="A drawer follows the finger." h={260}>
+		<Fragment slot="art">
+			<clipPath id="ph53-screen"><rect x="40" y="10" width="120" height="240" rx="20" /></clipPath>
+			<g clip-path="url(#ph53-screen)">
+				<rect x="40" y="10" width="120" height="240" class="p-tone2" />
+				<g class="ph-drawer">
+					<rect x="92" y="10" width="100" height="240" class="p-paper" />
+					<rect x="106" y="32" width="46" height="8" rx="4" class="p-ink" />
+					{[56, 82, 108, 134].map((y) => <rect x="106" y={y} width="80" height="18" rx="6" class="p-tone" />)}
+				</g>
+			</g>
+			<g class="ph-finger">
+				<circle cx="112" cy="190" r="13" class="p-accent" opacity="0.35" />
+				<circle cx="112" cy="190" r="7" class="p-accent" />
+			</g>
+			<path d="M130 214h26m-7-6 7 6-7 6" class="p-stroke" />
+		</Fragment>
+		It closes toward its own edge: left, right or bottom. A sheet and a toast do the same.
+	</Panel>
+</Strip>
+
+<style is:global>
+	/* Distances in the units of the drawing. */
+	.strip { --ph-kb: 75px; --ph-up: 46px; --ph-sheet: 95px; --ph-drag: -34px; }
+	@media (prefers-reduced-motion: no-preference) {
+		.ph-kb { animation: ph-kb 0.7s 0.4s var(--ca-ease-decelerate) both; }
+		.ph-up { animation: ph-up 0.7s 0.4s var(--ca-ease-decelerate) both; }
+		.ph-press { animation: ph-press 0.5s 1.4s both; transform-box: fill-box; transform-origin: center; }
+		.ph-sheet { animation: ph-sheet 2.6s 1s var(--ca-ease-standard) both; }
+		.ph-drawer, .ph-finger { animation: ph-drag 1.8s 1.8s var(--ca-ease-standard) both; }
+	}
+	@keyframes ph-kb { from { translate: 0 var(--ph-kb); } }
+	@keyframes ph-up { from { translate: 0 var(--ph-up); } }
+	@keyframes ph-press { 40% { scale: 0.82; } }
+	@keyframes ph-sheet { 0% { translate: 0 var(--ph-sheet); } 15% { translate: 0; } 28% { translate: 0; } 42%, 82% { translate: 0 var(--ph-sheet); } 100% { translate: 0; } }
+	@keyframes ph-drag { from { translate: var(--ph-drag) 0; } }
+</style>

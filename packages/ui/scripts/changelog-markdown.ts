@@ -7,6 +7,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseChangelogMd } from "../../../site/functions/_lib/changelog.ts";
+import { countsText } from "../../../site/src/lib/changelog/counts.ts";
 import { mergeReleases, type Sources } from "../../../site/src/lib/changelog/merge.ts";
 import {
 	groupByArea,
@@ -123,17 +124,12 @@ export function readSources(root = findRoot()): {
 	return { sources: { posts, data, changelog }, prose };
 }
 
-const fmtCounts = (p: ReleasePage) =>
-	p.counts.changes
-		? `${p.counts.changes} changes in ${p.counts.prs} pull requests (${p.counts.features} features, ${p.counts.fixes} fixes), ${p.counts.changesets} changesets`
-		: `${p.counts.changesets} changesets`;
-
 /** One release: header, TL;DR, post, behaviour changes, upgrade, and the generated list with PR and issue links. */
 export function buildReleaseMarkdown(p: ReleasePage, prose = ""): string {
 	const body = [
 		`# @codeatlasdev/ui ${p.version}: ${p.headline}`,
 		"",
-		`${p.date ? `Released ${p.date}. ` : ""}Page: ${releaseUrl(p.version)}. Index: ${SITE}${CHANGELOG_INDEX_PATH}. ${fmtCounts(p)}.`,
+		`${p.date ? `Released ${p.date}. ` : ""}Page: ${releaseUrl(p.version)}. Index: ${SITE}${CHANGELOG_INDEX_PATH}. ${countsText(p.counts)}.`,
 		"",
 		p.lede,
 		"",
@@ -200,7 +196,7 @@ export function buildChangelogIndex(pages: readonly ReleasePage[]): string {
 			`## ${p.version}${p.date ? ` (${p.date})` : ""}: ${p.headline}`,
 			"",
 			`- File: ${SITE}${llmsPath(p.version)}. Page: ${releaseUrl(p.version)}.`,
-			`- ${fmtCounts(p)}.`,
+			`- ${countsText(p.counts)}.`,
 			...p.highlights.slice(0, 3).map((h) => `- ${h.title}`),
 			"",
 		]),
@@ -224,8 +220,12 @@ export function releaseFileOf(
 		index: buildChangelogIndex(pages),
 		versions: pages.map((p) => p.version),
 		behaviour: behaviourOf(pages),
+		// A version carried by another answers with that one.
 		releases: Object.fromEntries(
-			pages.map((p) => [p.version, buildReleaseMarkdown(p, prose[p.version])])
+			pages.flatMap((p) => {
+				const text = buildReleaseMarkdown(p, prose[p.version]);
+				return [p.version, ...p.carries].map((v) => [v, text]);
+			})
 		),
 	};
 }

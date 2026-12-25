@@ -1,9 +1,9 @@
 // Pure merge of the three sources of a release into one `ReleasePage` (no Astro, no I/O: the page, the feed, the
 // llms endpoint, the MCP build and the tests all call it with data they loaded themselves).
+import { countsOf } from "./counts.ts";
 import {
 	channelOf,
 	cmpVersionDesc,
-	countsOf,
 	type Highlight,
 	type PostMeta,
 	type ReleaseData,
@@ -33,15 +33,14 @@ export function fallbackHighlights(changelogMd: string): Highlight[] {
 /** A release with no post: the version, what the generated data and the CHANGELOG know. */
 const bare = (version: string, changelogMd: string, data: ReleaseData | null): ReleasePage => {
 	const counts = countsOf(data, changelogMd);
-	const what = counts.changes
-		? `${counts.changes} changes in ${counts.prs} pull requests`
-		: `${counts.changesets} changes`;
+	const n = `${counts.changes} ${counts.changes === 1 ? "change" : "changes"}`;
+	const what = counts.prs ? `${n} in ${counts.prs} pull requests` : n;
 	return {
 		version,
 		date: data?.date ?? "",
 		channel: channelOf(version),
 		headline: `@codeatlasdev/ui ${version}`,
-		lede: `${what}. This release has no written post; the list below is generated from the changelog.`,
+		lede: `${what}. This release has no written post: the list below comes from the changelog.`,
 		hero: "generic",
 		highlights: fallbackHighlights(changelogMd),
 		headlineNumbers: [],
@@ -49,6 +48,7 @@ const bare = (version: string, changelogMd: string, data: ReleaseData | null): R
 		counts,
 		data,
 		hasPost: false,
+		carries: [],
 		changelogMd,
 	};
 };
@@ -59,10 +59,13 @@ export function mergeReleases(src: Sources): ReleasePage[] {
 		...Object.keys(src.data),
 		...Object.keys(src.changelog),
 	]);
+	for (const { carries = [] } of Object.values(src.posts))
+		for (const v of carries) versions.delete(v);
 	return [...versions].sort(cmpVersionDesc).map((version) => {
 		const data = src.data[version] ?? null;
-		const md = src.changelog[version] ?? "";
 		const post = src.posts[version];
+		const carries = post?.carries ?? [];
+		const md = [version, ...carries].map((v) => src.changelog[v] ?? "").join("\n\n");
 		if (!post) return bare(version, md, data);
 		return {
 			version,
@@ -77,6 +80,7 @@ export function mergeReleases(src: Sources): ReleasePage[] {
 			counts: countsOf(data, md),
 			data,
 			hasPost: true,
+			carries,
 			changelogMd: md,
 		};
 	});

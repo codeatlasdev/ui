@@ -1,0 +1,77 @@
+---
+// What the chat does that a demo on a docs page cannot show: the network drops, the page reloads, the agent wants to act,
+// somebody else signs in.
+import Panel from "../Panel.astro";
+import Strip from "../Strip.astro";
+---
+<Strip label="Four moments of a chat: a message waiting for the network, an answer that goes on after a reload, a question before an action, and an empty chat for the next person">
+	<Panel title="The network drops." h={170}>
+		<Fragment slot="art">
+			<rect x="16" y="16" width="168" height="138" rx="12" class="p-paper" />
+			<rect x="82" y="32" width="86" height="24" rx="12" class="p-tint" />
+			<rect x="94" y="41" width="60" height="6" rx="3" class="p-ink" />
+			<rect x="32" y="66" width="104" height="6" rx="3" class="p-tone2" />
+			<rect x="32" y="78" width="78" height="6" rx="3" class="p-tone2" />
+			<rect x="94" y="100" width="74" height="24" rx="12" class="p-stroke p-stroke--accent p-dash" />
+			<rect x="118" y="109" width="38" height="6" rx="3" class="p-tone2" />
+			<circle cx="107" cy="112" r="6" class="p-stroke p-stroke--accent" /><path d="M107 109v3l2 1" class="p-stroke p-stroke--accent" />
+			<path d="M36 128a16 16 0 0 1 22 0m-17 6a8 8 0 0 1 12 0M34 118l28 24" class="p-stroke p-stroke--bad" />
+		</Fragment>
+		What you write waits in a queue and goes when it is back.
+	</Panel>
+	<Panel title="The page reloads." h={170}>
+		<Fragment slot="art">
+			<rect x="16" y="16" width="168" height="138" rx="12" class="p-paper" />
+			<rect x="82" y="32" width="86" height="24" rx="12" class="p-tint" />
+			<rect x="94" y="41" width="60" height="6" rx="3" class="p-ink" />
+			<rect x="32" y="68" width="124" height="6" rx="3" class="p-ink" />
+			<rect x="32" y="80" width="96" height="6" rx="3" class="p-ink" />
+			<path d="M32 94H168" class="p-edge p-dash" />
+			<circle cx="154" cy="94" r="10" class="p-ink" /><path d="M158 91a5 5 0 1 0 1 5m0-7v3h-3" class="p-stroke p-stroke--paper" />
+			<rect x="32" y="104" width="116" height="6" rx="3" class="p-accent ck-more" />
+			<rect x="32" y="116" width="130" height="6" rx="3" class="p-accent ck-more ck-more--2" />
+			<rect x="32" y="128" width="70" height="6" rx="3" class="p-accent ck-more ck-more--3" />
+		</Fragment>
+		An answer that was still being written goes on from where it was, when your server can replay it.
+	</Panel>
+	<Panel title="The agent wants to act." h={170}>
+		<Fragment slot="art">
+			<rect x="16" y="16" width="168" height="138" rx="12" class="p-paper" />
+			<rect x="30" y="30" width="140" height="110" rx="10" class="p-tone" />
+			<rect x="42" y="42" width="78" height="7" rx="3.5" class="p-ink" />
+			<rect x="42" y="60" width="116" height="26" rx="7" class="p-paper" />
+			<text x="52" y="78" class="cs-mono ck-was">$40</text><path d="M52 74h20" class="p-stroke p-stroke--bad" />
+			<path d="M82 73h12m-4-4 4 4-4 4" class="p-stroke" /><text x="102" y="78" class="cs-mono cs-strong">$25</text>
+			<rect x="42" y="100" width="54" height="26" rx="13" class="p-tone2" /><rect x="56" y="110" width="26" height="6" rx="3" class="p-ink" />
+			<rect x="104" y="100" width="54" height="26" rx="13" class="p-ink ck-yes" /><path d="m124 113 5 5 9-10" class="p-stroke p-stroke--paper" />
+		</Fragment>
+		It asks first. You can correct the amount, and undo after.
+	</Panel>
+	<Panel title="Someone else signs in." h={170}>
+		<Fragment slot="art">
+			<rect x="16" y="16" width="168" height="138" rx="12" class="p-paper" />
+			<path d="M100 16V154" class="p-edge" />
+			<circle cx="58" cy="38" r="10" class="p-accent" /><text x="58" y="42" class="cs-mono cs-mid ck-face">A</text>
+			<circle cx="142" cy="38" r="10" class="p-ink" /><text x="142" y="42" class="cs-mono cs-mid ck-face">B</text>
+			<rect x="46" y="62" width="42" height="14" rx="7" class="p-tint" />
+			<rect x="28" y="84" width="56" height="6" rx="3" class="p-tone2" /><rect x="28" y="96" width="42" height="6" rx="3" class="p-tone2" />
+			<rect x="52" y="112" width="36" height="14" rx="7" class="p-tint" />
+			<rect x="114" y="122" width="56" height="16" rx="8" class="p-edge" />
+			<path d="M124 130h14" class="p-stroke" opacity="0.4" />
+		</Fragment>
+		Their chat starts empty, in every tab. The first person finds theirs when they return.
+	</Panel>
+</Strip>
+
+<style is:global>
+	.cs .ck-was { fill: var(--ca-text-secondary); }
+	.cs .ck-face { fill: var(--ca-surface-raised); font-weight: 700; }
+	@media (prefers-reduced-motion: no-preference) {
+		.ck-more { transform-box: fill-box; transform-origin: left; animation: ck-more 0.7s 0.8s linear both; }
+		.ck-more--2 { animation-delay: 1.5s; }
+		.ck-more--3 { animation-delay: 2.2s; }
+		.ck-yes { transform-box: fill-box; transform-origin: center; animation: ck-yes 0.5s 2.6s both; }
+	}
+	@keyframes ck-more { from { scale: 0 1; } }
+	@keyframes ck-yes { 45% { scale: 0.88; } }
+</style>
