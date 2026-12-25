@@ -1,6 +1,6 @@
 import { oneLine, quoted } from "../outside-text.ts";
 import { engines, groupFindings, many, where } from "./group.ts";
-import { ignoredLines } from "./ignored.ts";
+import { capped, ignoredLines } from "./ignored.ts";
 import { notesOf } from "./notes.ts";
 import type { AuditReport, RouteReport } from "./types.ts";
 
@@ -122,7 +122,7 @@ export function formatAction(report: AuditReport, cap: number): string {
 	}
 	blocks.push(...more);
 	const clean = report.routes.filter((r) => !stopped(r) && r.findings.length === 0).map(label);
-	const excused = ignoredLines(report).map(oneLine);
+	const excused = capped(ignoredLines(report).map(oneLine));
 	const out = [...head, summary(report)];
 	if (blocks.length || head.length || excused.length || report.routes.some((r) => r.notes.length))
 		out.unshift(

@@ -24,9 +24,7 @@
   const x = useMessages(agentExtra);
   const locale = useLocale();
   const ask = $derived(request.request);
-  const values = $derived(
-    Object.fromEntries(Object.entries((request.input ?? {}) as Record<string, unknown>))
-  );
+  const values = $derived({ ...(request.input as Record<string, unknown> | undefined) });
   let edited = $state<Record<string, string | number>>({});
   let refused = $state(0);
   let now = $state(Date.now());

@@ -86,6 +86,7 @@ export async function drive(rt: Runtime, t: Thread, questionId: string, start: S
 				if (t.files[questionId]) await attach(rt, t, questionId, signal);
 				run.from = t.messages.length;
 			}
+			if (signal.aborted || !belongs(rt, t)) break;
 			const resumable = !url && !!rt.options.resumeUrl;
 			const ended = await stream(rt, t, run, signal, { resume, url }).catch((error) => {
 				if (!resumable || !(error instanceof TypeError)) throw error;
@@ -122,6 +123,8 @@ function finish(rt: Runtime, t: Thread, run: RunRecord) {
 	if (run.status !== "done") return;
 	const turn = turnsFor(rt, t).findLast((turn) => turn.id === run.questionId);
 	if (turn) rt.options.onfinish?.(turn);
+	// `onfinish` asked something: what waits goes after it.
+	if (t.busy) return;
 	const next = t.queued.shift();
 	if (next) begin(rt, t, next);
 }

@@ -13,6 +13,7 @@
   import { agentChat } from '../../i18n/groups/agentChat.js';
   import { fixedBar } from '../../stores/bar-insets.svelte.js';
   import { useMessages } from '../../i18n/state.svelte.js';
+  import { busy } from './text.js';
   import type { AgentChatController } from '../types.js';
 
   /** Under the log: jump to latest, follow-ups, context chips and the composer. */
@@ -52,7 +53,7 @@
     files = [];
     refused = [];
   });
-  const busy = $derived(chat.status === 'submitted' || chat.status === 'streaming');
+  const running = $derived(busy(chat.status));
   const attachments = $derived(chat.options.attachments);
   const triggers = $derived<ComposerTrigger[]>(
     commands.length
@@ -106,7 +107,7 @@
     bind:files
     draftKey="agent:{chat.threadId}"
     placeholder={placeholder ?? t().agentChat.placeholder}
-    streaming={busy}
+    streaming={running}
     allowSendWhileStreaming
     onstop={() => chat.stop()}
     onsend={(text, sent) => {

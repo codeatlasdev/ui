@@ -42,6 +42,8 @@ export const CHAT_ENTRIES: Entry[] = [
 		name: "./chat: createAgentChat only",
 		js: 'export { createAgentChat } from "./chat/index.js";',
 		requires: "chat/index.js",
+		// Unused here, but bundled in one file they make esbuild wrap every module they share: bytes no app loads.
+		external: [...LAZY_CHAT, "*/history-store.js"],
 	},
 	{
 		name: "./chat: closed AgentWindow",

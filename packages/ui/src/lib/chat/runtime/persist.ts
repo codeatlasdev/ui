@@ -48,12 +48,6 @@ export function settleRestored(rt: Runtime, t: Thread, running?: boolean) {
 	closeCalls(t.messages, "interrupted");
 }
 
-/** Puts before `now` what of `saved` is not in it. */
-function older<T>(now: T[], saved: T[] | null | undefined, id: (item: T) => string) {
-	const known = new Set(now.map(id));
-	now.unshift(...(saved ?? []).filter((item) => !known.has(id(item))));
-}
-
 export async function load(rt: Runtime, t: Thread, before?: string) {
 	const { history } = rt.options;
 	if (!history) return;
@@ -66,8 +60,9 @@ export async function load(rt: Runtime, t: Thread, before?: string) {
 		if (!saved) return;
 		// A turn started meanwhile is never overwritten: history only adds what is not there.
 		const fresh = t.messages.length === 0;
-		older(t.messages, saved.messages, (m) => m.id);
-		older(t.runs, saved.runs, (r) => r.runId);
+		const known = new Set([...t.messages.map((m) => m.id), ...t.runs.map((r) => r.runId)]);
+		t.messages.unshift(...(saved.messages ?? []).filter((m) => !known.has(m.id)));
+		t.runs.unshift(...(saved.runs ?? []).filter((r) => !known.has(r.runId)));
 		t.before = saved.before;
 		Object.assign(t.ratings, saved.ratings);
 		Object.assign(t.versions, saved.versions);

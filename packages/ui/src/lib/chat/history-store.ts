@@ -2,6 +2,7 @@
 import { area } from "../state/storage.js";
 import { foldText } from "../utils/search.js";
 import { textOf } from "./reducer.js";
+import { newId } from "./runtime/context.js";
 import type { ChatSnapshot } from "./types.js";
 
 interface Row {
@@ -53,7 +54,12 @@ export function openHistory(key: string, visitors: string, max: number) {
 			const row = await get(from, id);
 			// Not there yet: a save on its way, taken along next time.
 			if (!row) continue;
-			if (!(await get(db, id))) await done(threads(db, "readwrite").put(row));
+			const theirs = await get(db, id);
+			// Another conversation of the same id (one the app chose) keeps its place; an older copy of this one goes.
+			if (theirs?.snapshot.messages[0]?.id !== row.snapshot.messages[0]?.id) {
+				if (theirs) row.id = row.snapshot.threadId = newId();
+				await done(threads(db, "readwrite").put(row));
+			}
 			await done(threads(from, "readwrite").delete(id));
 			setAsked(asked().filter((other) => other !== id));
 		}
@@ -89,12 +95,14 @@ export function openHistory(key: string, visitors: string, max: number) {
 			const id = snapshot.threadId;
 			if (name === visitors && !asked().includes(id)) setAsked([...asked(), id]);
 			const db = await of(name);
-			const old = await get(db, id);
+			// One transaction: a removal in between must not be undone.
+			const store = threads(db, "readwrite");
+			const old = (await done(store.get(id))) as Row | undefined;
 			const questions = snapshot.messages.filter((m) => m.role === "user");
 			const last = snapshot.messages.findLast((m) => m.role === "assistant" && m.content);
 			const line = (text: string) => text.replace(/\s+/g, " ").trim().slice(0, 80);
 			await done(
-				threads(db, "readwrite").put({
+				store.put({
 					id,
 					title: old?.renamed ? old.title : line(textOf(questions[0])),
 					renamed: old?.renamed,
@@ -109,8 +117,9 @@ export function openHistory(key: string, visitors: string, max: number) {
 		},
 		async rename(name: string, id: string, title: string) {
 			const db = await of(name);
-			const row = await get(db, id);
-			if (row) await done(threads(db, "readwrite").put({ ...row, title, renamed: true }));
+			const store = threads(db, "readwrite");
+			const row = (await done(store.get(id))) as Row | undefined;
+			if (row) await done(store.put({ ...row, title, renamed: true }));
 		},
 		async remove(name: string, id: string) {
 			await done(threads(await of(name), "readwrite").delete(id));

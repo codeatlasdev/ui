@@ -19,6 +19,9 @@ export const searchRows = (turns: readonly ChatTurn[]) =>
 		};
 	});
 
+/** An answer is on its way. */
+export const busy = (status: string) => /^s/.test(status); // "submitted", "streaming"
+
 /** `/name rest` sends what the command makes of it; anything else goes as it is. */
 export function expanding(
 	commands: readonly ChatCommand[],

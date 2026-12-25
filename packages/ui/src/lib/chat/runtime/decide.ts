@@ -15,7 +15,7 @@ import {
 import { drive } from "./drive.js";
 import { pendingOf } from "./pending.js";
 import { save } from "./persist.js";
-import { sync } from "./person.js";
+import { belongs } from "./person.js";
 import { acceptsInput } from "./schema.js";
 
 function resumeEntries(rt: Runtime, t: Thread): ResumeEntry[] {
@@ -65,12 +65,12 @@ export function decide(
 }
 
 export async function undo(rt: Runtime, toolCallId: string) {
-	const t = sync(rt);
+	const t = activeThread(rt);
 	const at = t.undoable.findIndex((u) => u.toolCallId === toolCallId);
 	const call = callIn(t, toolCallId);
 	const tool = toolOf(rt, call);
 	const output = resultOf(t.messages, toolCallId);
-	if (at < 0 || !call || !tool?.undo || !output) return;
+	if (!belongs(rt, t) || at < 0 || !call || !tool?.undo || !output) return;
 	const entry = t.undoable[at] as Thread["undoable"][number];
 	if (entry.until <= Date.now()) return;
 	t.undoable.splice(at, 1);

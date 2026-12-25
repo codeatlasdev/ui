@@ -69,18 +69,38 @@ export interface SessionPointer {
 	at: number;
 }
 
+/** The pointer of a page whose storage is blocked. */
+let here: SessionPointer | null | undefined;
+
+/** Remembers who is signed in on this device, `null` for nobody. */
+export function writePointer(p: SessionPointer | null): void {
+	here = p;
+	const store = area("local");
+	try {
+		if (p) store?.setItem(SESSION_KEY, JSON.stringify(p));
+		else store?.removeItem(SESSION_KEY);
+	} catch {}
+}
+
 /** Who `startSession` last said is signed in on this device; `null` after `endSession` or without sessions. */
 export function readPointer(): SessionPointer | null {
 	try {
-		const p = JSON.parse(area("local")?.getItem(SESSION_KEY) ?? "null") as SessionPointer | null;
-		return p && typeof p.u === "string" && typeof p.at === "number" ? p : null;
+		const store = area("local");
+		// Nothing stored is `null`, which parses to `null`.
+		const p = store
+			? (JSON.parse(store.getItem(SESSION_KEY) as string) as SessionPointer | null)
+			: here;
+		return typeof p?.u === "string" && p.at >= 0 ? p : null;
 	} catch {
 		return null;
 	}
 }
 
-/** Who is signed in, `undefined` without sessions. */
-export const signedIn = (): string | undefined => readPointer()?.u;
+/** Who is signed in, `undefined` without sessions. `at` is 0 when `restoreUser` found the session too old. */
+export const signedIn = (): string | undefined => {
+	const p = readPointer();
+	return p?.at ? p.u : undefined;
+};
 
 /** `key` for the person signed in; `key` itself without sessions. */
 export const personKey = (key: string): string => {
@@ -96,8 +116,7 @@ function removeKeys(prefix: string): void {
 	try {
 		// Blocked storage is `null`: reading it throws, and there is nothing to remove.
 		const store = area("local") as Storage;
-		for (const key of Array.from({ length: store.length }, (_, i) => store.key(i) as string))
-			if (key.startsWith(prefix)) store.removeItem(key);
+		for (const key of Object.keys(store)) if (key.startsWith(prefix)) store.removeItem(key);
 	} catch {}
 }
 

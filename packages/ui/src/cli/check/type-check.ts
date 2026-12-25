@@ -5,6 +5,7 @@ import { existsSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { getRule } from "../../lib/rules/all.ts";
 import { findingFrom } from "../../lib/rules/index.ts";
+import { oneLine } from "../outside-text.ts";
 import { projectOf, realOf, relPosix } from "../paths.ts";
 import type { CheckResult } from "./types.ts";
 
@@ -25,7 +26,11 @@ export const ours = (
 	bin: string,
 	cwd: string,
 	uidOf = (path: string) => statSync(path).uid
-): boolean => !process.getuid || [0, process.getuid(), uidOf(cwd)].includes(uidOf(bin));
+): boolean =>
+	!process.getuid ||
+	[bin, join(bin, "../..")].every((path) =>
+		[0, process.getuid?.(), uidOf(cwd)].includes(uidOf(path))
+	);
 
 /** The entry script of the `svelte-check` `cwd` installs, in its own `node_modules` or a workspace root's. */
 function installed(cwd: string): string | undefined {
@@ -90,7 +95,12 @@ export function addTypeErrors(
 		const file = relPosix(cwd, resolve(cwd, d.filename));
 		if (!wanted.has(file)) elsewhere++;
 		else {
-			const message = d.message.replace(/\s*\n\s*/g, " ");
+			const message = oneLine(
+				d.message
+					.split("\n")
+					.map((l) => l.trim())
+					.join(" ")
+			);
 			result.findings.push({
 				...findingFrom(rule, message),
 				source: { file, line: d.start.line + 1, column: d.start.character + 1 },

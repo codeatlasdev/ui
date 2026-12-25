@@ -8,7 +8,7 @@ export function armExpiry(rt: Runtime, t: Thread) {
 	const open = pendingOf(rt, t).filter((p) => !p.decision && p.request.expiresAt !== undefined);
 	if (!open.length) return;
 	const next = Math.min(...open.map((p) => p.request.expiresAt as number));
-	const wait = Math.min(Math.max(0, next - Date.now()), 2 ** 31 - 1);
+	const wait = Math.min(next - Date.now(), 2 ** 31 - 1);
 	clearTimeout(rt.timers.get(t.id));
 	rt.timers.set(
 		t.id,

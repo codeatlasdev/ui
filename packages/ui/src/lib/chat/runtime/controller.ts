@@ -6,7 +6,7 @@ import { decide, undo } from "./decide.js";
 import { retryThread } from "./drive.js";
 import { statusOf } from "./pending.js";
 import { save } from "./persist.js";
-import { followPage, sync } from "./person.js";
+import { followPage } from "./person.js";
 import { sendQueued } from "./queue.js";
 import { sendTo, stopThread } from "./send.js";
 import { threadMethods } from "./threads.js";
@@ -77,7 +77,7 @@ function reads(rt: Runtime, views: Views) {
 function actions(rt: Runtime, views: Views) {
 	const t = () => activeThread(rt);
 	return {
-		send: (input) => sendTo(rt, sync(rt), input),
+		send: (input) => sendTo(rt, t(), input),
 		stop: () => stopThread(rt, t()),
 		retry: () => retryThread(rt, t()),
 		canRegenerate: (id) => views.repeatable().has(id) && idle(t()),
@@ -99,7 +99,7 @@ function actions(rt: Runtime, views: Views) {
 			t().state = next;
 		},
 		rate(turnId, value, reason) {
-			const thread = sync(rt);
+			const thread = t();
 			if (value) thread.ratings[turnId] = value;
 			else delete thread.ratings[turnId];
 			const sent = rt.options.history?.feedback?.(turnId, value, reason);
@@ -108,7 +108,7 @@ function actions(rt: Runtime, views: Views) {
 		},
 		useContext(get) {
 			rt.contexts.add(get);
-			const remove = () => void rt.contexts.delete(get);
+			const remove = () => rt.contexts.delete(get);
 			try {
 				onDestroy(remove);
 			} catch {
@@ -120,8 +120,8 @@ function actions(rt: Runtime, views: Views) {
 			rt.ui.attached = [...rt.ui.attached.filter((i) => i.id !== item.id), item].slice(-5);
 		},
 		detach(id) {
-			const { attached } = rt.ui;
-			if (attached.some((i) => i.id === id)) rt.ui.attached = attached.filter((i) => i.id !== id);
+			const rest = rt.ui.attached.filter((i) => i.id !== id);
+			if (rest.length < rt.ui.attached.length) rt.ui.attached = rest;
 			else rt.dismissed.add(id);
 		},
 		openArtifact(next) {
@@ -136,9 +136,10 @@ function actions(rt: Runtime, views: Views) {
 }
 
 export function controller(rt: Runtime, views: Views): AgentChatController {
-	// `defineProperties` keeps the getters live; a spread would read them once.
-	return Object.defineProperties(
-		{ ...actions(rt, views), ...threadMethods(rt) },
-		Object.getOwnPropertyDescriptors(reads(rt, views))
-	) as unknown as AgentChatController;
+	// Added to the getters, which stay live; a spread would read them once.
+	return Object.assign(
+		reads(rt, views),
+		actions(rt, views),
+		threadMethods(rt)
+	) as AgentChatController;
 }

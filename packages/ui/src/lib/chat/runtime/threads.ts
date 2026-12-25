@@ -63,6 +63,8 @@ export function threadMethods(rt: Runtime): Pick<AgentChatController, Methods> {
 		async removeThread(id) {
 			// Cut, not stopped: stopping saves, and the save could land after the removal.
 			cut(rt, id);
+			const t = rt.threads.get(id);
+			if (t) t.busy = false;
 			await rt.options.history?.remove?.(id);
 			if (id === rt.ui.activeId) {
 				rt.ui.activeId = fresh().id;

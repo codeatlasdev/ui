@@ -36,8 +36,7 @@ export function failed(rt: Runtime, t: Thread, run: RunRecord, retry: () => void
 		rt.autoRetried.set(run.questionId, done + 1);
 		const fallback = failure.code === "rate_limited" ? 20_000 : 5_000 * (done + 1);
 		failure.retryAt ??= Date.now() + fallback;
-		const wait = Math.max(0, failure.retryAt - Date.now());
-		rt.timers.set(t.id, setTimeout(retry, wait));
+		rt.timers.set(t.id, setTimeout(retry, failure.retryAt - Date.now()));
 	} else delete failure.retryAt;
 	rt.options.onerror?.(plain(failure));
 }

@@ -79,7 +79,7 @@ describe("check --types (#2473)", () => {
 		expect(addTypeErrors(app, result()).notes).toEqual([]);
 		const me = process.getuid?.() ?? 0;
 		const run = (theirs: number, project: number) =>
-			ours("bin", "app", (path) => (path === "bin" ? theirs : project));
+			ours("bin", "app", (path) => (path === "app" ? project : theirs));
 		expect([run(me + 1, me), run(me, me + 1), run(0, me), run(me + 1, me + 1)]).toEqual([
 			false,
 			true,

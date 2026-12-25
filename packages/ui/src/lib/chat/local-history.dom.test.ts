@@ -1,7 +1,10 @@
 // `localChatHistory`: whose conversations are read and written while people come and go on one device.
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { endSession, startSession } from "../state/index.js";
+import { createAgentChat } from "./chat.svelte.js";
+import { until } from "./helpers.test.svelte.js";
 import { localChatHistory } from "./history.js";
+import { mockAgent, say } from "./testing/index.js";
 import type { ChatSnapshot } from "./types.js";
 
 /** The little of IndexedDB the history uses, answering in a later task like the real one. */
@@ -114,5 +117,42 @@ describe("localChatHistory and the signed-in person", () => {
 		expect(await ids(h)).toEqual([]);
 		startSession("ana");
 		expect(await ids(h)).toEqual(["a"]);
+	});
+
+	it("keeps both conversations when a visitor used the id of one of theirs", async () => {
+		const h = localChatHistory("k");
+		const conversation = (id: string): ChatSnapshot => ({
+			...thread("main"),
+			messages: [{ id, role: "user", content: id }],
+		});
+		startSession("ana");
+		await h.save(conversation("old"));
+		endSession();
+		await h.save(conversation("visitor"));
+		startSession("ana");
+		const list = await h.list();
+		expect(list.map((t) => t.title).sort()).toEqual(["old", "visitor"]);
+		const { signal } = new AbortController();
+		expect((await h.load("main", { signal }))?.messages?.[0]?.id).toBe("old");
+	});
+
+	it("does not write a visitor's open thread over one with the same id", async () => {
+		startSession("ana");
+		const h = localChatHistory("k");
+		await h.save(thread("main", "old"));
+		endSession();
+		const chat = createAgentChat({
+			agent: mockAgent({ "*": [say("ok")] }),
+			threadId: "main",
+			history: h,
+		});
+		chat.send("visitor");
+		await until(() => chat.status === "ready" && chat.turns.length === 1);
+		startSession("ana");
+		chat.send("next");
+		await until(() => chat.status === "ready" && chat.turns.length > 0);
+		await until(() => chat.threads.length === 3);
+		expect(chat.threads.map((t) => t.title).sort()).toEqual(["next", "old", "visitor"]);
+		chat.destroy();
 	});
 });

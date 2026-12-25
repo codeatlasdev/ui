@@ -12,12 +12,14 @@ export function useLauncherBadge(chat: () => AgentChatController, open: () => bo
 	let before = "ready";
 	$effect(() => {
 		const status = chat().status;
-		const closed = !open();
+		// An empty chat has nothing to tell: a new one, or another person's.
+		const quiet = open() || !chat().messages.length;
 		untrack(() => {
 			const was = before;
 			before = status;
-			if (!closed) return void (kind = null);
-			const answered = status === "ready" && (was === "streaming" || was === "submitted");
+			if (quiet) return void (kind = null);
+			// Was "submitted" or "streaming".
+			const answered = status === "ready" && /^s/.test(was);
 			const next = status === "waiting" || status === "error" ? status : answered ? "done" : kind;
 			if (next && next !== kind) announce(t().agentLauncher[next]);
 			kind = next;
@@ -27,6 +29,5 @@ export function useLauncherBadge(chat: () => AgentChatController, open: () => bo
 		get kind() {
 			return kind;
 		},
-		clear: () => (kind = null),
 	};
 }

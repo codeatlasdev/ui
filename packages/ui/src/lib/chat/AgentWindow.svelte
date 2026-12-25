@@ -43,7 +43,7 @@
 
   const t = useMessages(agentLauncher);
   const name = $derived(label ?? t().agentLauncher.assistant);
-  const hidden = $derived(pageChats.count > 0);
+  const hidden = $derived(!!pageChats.count);
   const badge = useLauncherBadge(() => chat, () => open);
 
   // Before claiming a corner: whoever was there first keeps it.
@@ -67,7 +67,6 @@
 
   const focusChat = () => document.querySelector<HTMLElement>('.ca-agent-window .ca-composer__input')?.focus();
   function show() {
-    badge.clear();
     open = true;
     load();
   }

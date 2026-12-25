@@ -4,7 +4,7 @@ import { groupFindings } from "../../src/cli/audit/group.ts";
 import type { AuditFinding } from "../../src/cli/audit/types.ts";
 import { buildCatalog } from "../../src/cli/check/catalog.ts";
 import { checkSource } from "../../src/cli/check/source.ts";
-import { importsComponent } from "../../src/cli/doctor-astro.ts";
+import { importsComponent, importsIn } from "../../src/cli/doctor-astro.ts";
 import { parsePartial } from "../../src/lib/chat/json.ts";
 import { mask } from "../../src/lib/chat/screen.ts";
 import { citeSources } from "../../src/lib/chat/sources.ts";
@@ -41,6 +41,16 @@ const CASES: [string, () => unknown][] = [
 	],
 	["a line of spaces in check", () => checkSource("A.svelte", spaced, catalog)],
 	["a page of names in doctor", () => importsComponent(`import ${"A ".repeat(20_000)}`)],
+	[
+		"a long line of toFixed in check",
+		() =>
+			checkSource(
+				"A.svelte",
+				`<script>const a = [${"(1).toFixed(2),".repeat(6000)}];</script>`,
+				catalog
+			),
+	],
+	["an import followed by spaces in doctor", () => importsIn(`import${" ".repeat(60_000)}`)],
 	["a pasted word in the docs search", () => withoutTypos(["a".repeat(5000)], () => [" docs"])],
 ];
 describe("work bounded by the length of the text", () => {

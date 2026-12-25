@@ -5,7 +5,7 @@ import type { SendInput } from "../types.js";
 import { lastRun, newId, plain, type Queued, type Runtime, type Thread } from "./context.js";
 import { begin } from "./drive.js";
 import { save } from "./persist.js";
-import { cut } from "./person.js";
+import { belongs, cut } from "./person.js";
 import { offline } from "./queue.js";
 
 /** The same question ignoring case, accents, punctuation and spacing. */
@@ -29,6 +29,8 @@ function declinePending(rt: Runtime, t: Thread, reason: "denied" | "cancelled") 
 }
 
 export function sendTo(rt: Runtime, t: Thread, input: SendInput): boolean {
+	// Written on the screen of somebody who left: not sent for the next one.
+	if (!belongs(rt, t)) return false;
 	const given = typeof input === "string" ? { text: input } : input;
 	const text = given.text.trim();
 	const files = given.files ?? [];

@@ -4,11 +4,11 @@ import { agentChat } from "../../i18n/groups/agentChat.js";
 import { useMessages } from "../../i18n/state.svelte.js";
 import { announce } from "../../utils/announce.js";
 import type { AgentChatController } from "../types.js";
+import { busy } from "./text.js";
 
 export function useStatusAnnouncements(chat: () => AgentChatController) {
 	const t = useMessages(agentChat);
 	let spoken = "";
-	const busy = (status: string) => status === "submitted" || status === "streaming";
 
 	function ready() {
 		const last = chat().turns.at(-1);
