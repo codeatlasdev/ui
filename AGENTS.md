@@ -127,7 +127,7 @@ Never run `validate` after each edit, and never wait for post-merge CI before st
 
 **Budgets are enforced.** `scripts/test/test-run.ts --budget=<name>` times the command, **fails** a run over its budget and then prints its 10 slowest test files (recorded by `scripts/test/unit-tests.ts`, the one entry to `bun test`; `CA_TEST_SLOWEST=1` prints them on every run). On an oversubscribed machine (load average above the core count) the verdict is printed as `OVER BUDGET, NOT ENFORCED`; Windows has no load average, so there it is never enforced (#1243).
 
-**The Release workflow's Verify is unbudgeted, on purpose (#643).** It runs `bun scripts/workflow/validate.ts` (every check, no wall time): the 4-core GitHub runner is slower than the owner's machine. The budgets stay enforced locally.
+**The Release workflow's Verify is unbudgeted, on purpose (#643).** It runs every step of `scripts/workflow/validate-steps.ts`, in three parts on a runner each (`validate.ts --part=<tests|slow|checks>`, #2892), without a wall time: the 4-core GitHub runner is slower than the owner's machine. The budgets stay enforced locally.
 
 **The package build skips itself when nothing it reads changed.** `bun run build` in `packages/ui` is `packages/ui/scripts/build-package.ts`: it hashes every input (`INPUTS` in `packages/ui/scripts/build-inputs.ts`) and stops with `build: dist is current` when the hash is the one `dist/.ca-input-hash` holds. `packages/ui/tests/tooling/build-cache.slow.ts` fails when a file the build scripts import is not under an input. A release never builds from the skip: `test:full` sets `CA_BUILD_COLD=1`.
 
