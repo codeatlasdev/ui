@@ -114,7 +114,7 @@ export function applyMessageEvent(to: RunTarget, event: AgentEvent, chunks: Chun
 					after = m.id;
 				} else if (ids.has(m.id)) after = m.id;
 			}
-			to.messages.splice(0, to.messages.length, ...next);
+			to.messages = next;
 			break;
 		}
 		case "ACTIVITY_SNAPSHOT": {

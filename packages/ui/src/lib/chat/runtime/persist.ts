@@ -4,21 +4,24 @@ import { activeThread, lastRun, type Runtime, snapshotOf, type Thread } from "./
 import { drive } from "./drive.js";
 import { armExpiry } from "./expiry.js";
 import { followRunning } from "./follow.js";
+import { belongs, sync } from "./person.js";
 import { remember } from "./remember.js";
 
 export async function refreshList(rt: Runtime) {
 	const { history } = rt.options;
-	if (!history || typeof window === "undefined") return;
-	try {
-		rt.ui.list = await history.list();
-	} catch {
-		activeThread(rt).historyError = "load";
-	}
+	if (!history) return;
+	const { owner } = rt;
+	const list = await history.list().catch(() => null);
+	sync(rt);
+	// The answer to somebody who left.
+	if (rt.owner !== owner) return;
+	if (list) rt.ui.list = list;
+	else activeThread(rt).historyError = "load";
 }
 
 export async function save(rt: Runtime, t: Thread) {
 	// A thread that left with the person who wrote it is not saved for the next one.
-	if (!rt.options.history?.save || !t.messages.length || !rt.threads.has(t.id)) return;
+	if (!rt.options.history?.save || !t.messages.length || !belongs(rt, t)) return;
 	try {
 		remember(rt, t);
 		await rt.options.history.save(snapshotOf(t));
@@ -50,17 +53,16 @@ export async function load(rt: Runtime, t: Thread, before?: string) {
 	if (!history) return;
 	t.loading = true;
 	try {
-		const signal = new AbortController().signal;
-		const saved = await history.load(t.id, { before, signal });
+		const saved = await history.load(t.id, { before, signal: new AbortController().signal });
+		if (!belongs(rt, t)) return;
 		t.historyError = null;
 		t.loaded = true;
 		if (!saved) return;
 		// A turn started meanwhile is never overwritten: history only adds what is not there.
-		const known = new Set(t.messages.map((m) => m.id));
 		const fresh = t.messages.length === 0;
+		const known = new Set([...t.messages.map((m) => m.id), ...t.runs.map((r) => r.runId)]);
 		t.messages.unshift(...(saved.messages ?? []).filter((m) => !known.has(m.id)));
-		const runs = new Set(t.runs.map((r) => r.runId));
-		t.runs.unshift(...(saved.runs ?? []).filter((r) => !runs.has(r.runId)));
+		t.runs.unshift(...(saved.runs ?? []).filter((r) => !known.has(r.runId)));
 		t.before = saved.before;
 		Object.assign(t.ratings, saved.ratings);
 		Object.assign(t.versions, saved.versions);

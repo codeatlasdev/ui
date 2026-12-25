@@ -6,6 +6,7 @@ import { decide, undo } from "./decide.js";
 import { retryThread } from "./drive.js";
 import { statusOf } from "./pending.js";
 import { save } from "./persist.js";
+import { followPage } from "./person.js";
 import { sendQueued } from "./queue.js";
 import { sendTo, stopThread } from "./send.js";
 import { threadMethods } from "./threads.js";
@@ -107,7 +108,7 @@ function actions(rt: Runtime, views: Views) {
 		},
 		useContext(get) {
 			rt.contexts.add(get);
-			const remove = () => void rt.contexts.delete(get);
+			const remove = () => rt.contexts.delete(get);
 			try {
 				onDestroy(remove);
 			} catch {
@@ -119,8 +120,8 @@ function actions(rt: Runtime, views: Views) {
 			rt.ui.attached = [...rt.ui.attached.filter((i) => i.id !== item.id), item].slice(-5);
 		},
 		detach(id) {
-			const { attached } = rt.ui;
-			if (attached.some((i) => i.id === id)) rt.ui.attached = attached.filter((i) => i.id !== id);
+			const rest = rt.ui.attached.filter((i) => i.id !== id);
+			if (rest.length < rt.ui.attached.length) rt.ui.attached = rest;
 			else rt.dismissed.add(id);
 		},
 		openArtifact(next) {
@@ -130,19 +131,15 @@ function actions(rt: Runtime, views: Views) {
 			rt.ui.artifact = null;
 		},
 		snapshot: () => snapshotOf(t()),
-		destroy() {
-			for (const controller of rt.controllers.values()) controller.abort();
-			rt.controllers.clear();
-			for (const timer of rt.timers.values()) clearTimeout(timer);
-			rt.timers.clear();
-		},
+		destroy: followPage(rt),
 	} satisfies Partial<AgentChatController> & ThisType<AgentChatController>;
 }
 
 export function controller(rt: Runtime, views: Views): AgentChatController {
-	// `defineProperties` keeps the getters live; a spread would read them once.
-	return Object.defineProperties(
-		{ ...actions(rt, views), ...threadMethods(rt) },
-		Object.getOwnPropertyDescriptors(reads(rt, views))
-	) as unknown as AgentChatController;
+	// Added to the getters, which stay live; a spread would read them once.
+	return Object.assign(
+		reads(rt, views),
+		actions(rt, views),
+		threadMethods(rt)
+	) as AgentChatController;
 }

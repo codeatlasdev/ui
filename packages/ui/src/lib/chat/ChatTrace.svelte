@@ -10,6 +10,7 @@
   import { agentExtra } from '../i18n/groups/agentExtra.js';
   import { useLocale, useMessages } from '../i18n/state.svelte.js';
   import { toolLabel } from './tools.js';
+  import { flat } from './sources.js';
   import { cardPart } from './view.js';
   import type { ChatTool, ChatTurn, TurnPart } from './types.js';
 
@@ -48,7 +49,6 @@
       (p) => (p.kind === 'tool' && !find(p.name)?.hidden) || p.kind === 'reasoning' || p.kind === 'subagent'
     )
   );
-  const flat = (list: readonly TurnPart[]): TurnPart[] => list.flatMap((p) => (p.kind === 'subagent' ? [p, ...flat(p.parts)] : [p]));
   const all = $derived(flat(parts));
   const waiting = $derived(all.some((p) => p.kind === 'tool' && p.state === 'awaiting_approval'));
   const failed = $derived(all.some((p) => p.kind === 'tool' && p.state === 'error'));

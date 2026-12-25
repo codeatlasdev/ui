@@ -381,7 +381,7 @@ function toTurns(source: TurnSource): ChatTurn[]
 | `save` | `(snapshot: ChatSnapshot) => Promise<void>` |  |
 | `rename` | `(threadId: string, title: string) => Promise<void>` |  |
 | `remove` | `(threadId: string) => Promise<void>` |  |
-| `clear` | `() => Promise<void>` | Deletes every conversation of this key. |
+| `clear` | `() => Promise<void>` | Deletes every conversation of this key and the person signed in: call it before `endSession()`. |
 
 ### Message
 

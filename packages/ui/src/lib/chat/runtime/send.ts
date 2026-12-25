@@ -5,6 +5,7 @@ import type { SendInput } from "../types.js";
 import { lastRun, newId, plain, type Queued, type Runtime, type Thread } from "./context.js";
 import { begin } from "./drive.js";
 import { save } from "./persist.js";
+import { belongs, cut } from "./person.js";
 import { offline } from "./queue.js";
 
 /** The same question ignoring case, accents, punctuation and spacing. */
@@ -28,6 +29,8 @@ function declinePending(rt: Runtime, t: Thread, reason: "denied" | "cancelled") 
 }
 
 export function sendTo(rt: Runtime, t: Thread, input: SendInput): boolean {
+	// Written on the screen of somebody who left: not sent for the next one.
+	if (!belongs(rt, t)) return false;
 	const given = typeof input === "string" ? { text: input } : input;
 	const text = given.text.trim();
 	const files = given.files ?? [];
@@ -40,7 +43,6 @@ export function sendTo(rt: Runtime, t: Thread, input: SendInput): boolean {
 		if (!files.length && same) return false;
 		t.queued.push(item);
 	} else {
-		clearTimeout(rt.timers.get(t.id));
 		declinePending(rt, t, "denied");
 		begin(rt, t, item);
 	}
@@ -49,20 +51,16 @@ export function sendTo(rt: Runtime, t: Thread, input: SendInput): boolean {
 }
 
 export function stopThread(rt: Runtime, t: Thread) {
-	clearTimeout(rt.timers.get(t.id));
+	cut(rt, t.id);
 	const run = lastRun(t);
-	if (run?.error?.retryAt) delete run.error.retryAt;
-	if (!t.busy) {
-		declinePending(rt, t, "cancelled");
-		return void save(rt, t);
-	}
-	rt.controllers.get(t.id)?.abort();
-	rt.controllers.delete(t.id);
-	t.busy = false;
-	closeCalls(t.messages, "cancelled");
-	if (run) {
-		run.status = "stopped";
-		run.endedAt = Date.now();
-	}
+	delete run?.error?.retryAt;
+	if (t.busy) {
+		t.busy = false;
+		closeCalls(t.messages, "cancelled");
+		if (run) {
+			run.status = "stopped";
+			run.endedAt = Date.now();
+		}
+	} else declinePending(rt, t, "cancelled");
 	void save(rt, t);
 }

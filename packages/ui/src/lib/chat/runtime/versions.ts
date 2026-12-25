@@ -46,11 +46,14 @@ export function repeatable(rt: Runtime, t: Thread): Set<string> {
 /** Not while a run is going or waits for an answer. */
 export const idle = (t: Thread) => !t.busy && lastRun(t)?.status !== "waiting";
 
+/** Whether question `id` may be asked again now. */
+const again = (rt: Runtime, t: Thread, id: string) => idle(t) && repeatable(rt, t).has(id);
+
 export function regenerate(rt: Runtime, turnId?: string) {
 	const t = activeThread(rt);
 	const at = questionAt(t, turnId);
 	const question = t.messages[at];
-	if (!question || !idle(t) || !repeatable(rt, t).has(question.id)) return;
+	if (!question || !again(rt, t, question.id)) return;
 	// Same question, a new id: each version has its own run records.
 	branch(rt, t, at, { ...plain(question), id: newId() });
 }
@@ -58,7 +61,7 @@ export function regenerate(rt: Runtime, turnId?: string) {
 export function edit(rt: Runtime, turnId: string, text: string) {
 	const t = activeThread(rt);
 	const at = questionAt(t, turnId);
-	if (at < 0 || !text.trim() || !idle(t) || !repeatable(rt, t).has(turnId)) return;
+	if (at < 0 || !text.trim() || !again(rt, t, turnId)) return;
 	branch(rt, t, at, { id: newId(), role: "user", content: text.trim() });
 }
 
@@ -78,6 +81,6 @@ export async function setVersion(rt: Runtime, turnId: string, n: number) {
 	}
 	version.list[version.current] = plain(t.messages.slice(at));
 	version.current = n - 1;
-	t.messages.splice(at, t.messages.length - at, ...plain(version.list[n - 1] ?? []));
+	t.messages.splice(at, Infinity, ...plain(version.list[n - 1] ?? []));
 	void save(rt, t);
 }

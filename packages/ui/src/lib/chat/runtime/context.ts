@@ -10,6 +10,7 @@ import type {
 	Interrupt,
 	Message,
 	RunRecord,
+	ToolCall,
 } from "../types.js";
 
 export interface Queued {
@@ -58,6 +59,10 @@ export interface Runtime {
 		list: ChatThread[];
 		artifact: Artifact | null;
 	};
+	/** Who the threads belong to: the person signed in (`person.ts`). */
+	owner: string | undefined;
+	/** The thread the app chose, until the person first changes. */
+	first?: string;
 	blank(id: string): Thread;
 	contextItems(): ContextItem[];
 }
@@ -76,6 +81,9 @@ export const activeThread = (rt: Runtime) => rt.threads.get(rt.ui.activeId) as T
 
 export const callIn = (t: Thread, callId: string | undefined) =>
 	t.messages.flatMap((m) => m.toolCalls ?? []).find((c) => c.id === callId);
+
+export const toolOf = (rt: Runtime, call: ToolCall | undefined) =>
+	rt.tools.get(call?.function.name ?? "");
 
 export const snapshotOf = (t: Thread): ChatSnapshot =>
 	plain({

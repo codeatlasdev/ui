@@ -4,11 +4,15 @@ import type { Runtime, Thread } from "./context.js";
 
 function store(rt: Runtime, write: (key: string) => void) {
 	const key = rt.options.history?.key;
-	if (!key || typeof localStorage === "undefined") return;
+	if (!key) return;
 	try {
-		write(personKey(`ca-chat-last:${key}`));
+		const visitors = `ca-chat-last:${key}`;
+		const mine = personKey(visitors);
+		// What the page remembered of a visitor is not shown to the next one.
+		if (mine !== visitors) localStorage.removeItem(visitors);
+		write(mine);
 	} catch {
-		// Storage refused: a reload opens a new conversation.
+		// No storage, or refused: a reload opens a new conversation.
 	}
 }
 

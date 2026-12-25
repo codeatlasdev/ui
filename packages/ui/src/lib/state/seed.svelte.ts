@@ -6,26 +6,33 @@
 //  - `startSession(id)` once the real session is known (another person's cache is dropped) and `endSession()` on logout.
 // Data is stored with `persisted` under the user, so `clearScope("user")` and logout remove it.
 
+import { untrack } from "svelte";
 import { resetAllStores } from "./define-store.svelte.js";
 import { clearScope, persisted, setPersistedUser } from "./persisted.svelte.js";
 import { SEED_MAX_AGE, SEEDED_ATTRIBUTE, SESSION_KEY } from "./seed-keys.js";
-import { area, dropDrafts, readPointer, tellSession, type SessionPointer } from "./storage.js";
-
-function writePointer(user: string | null): void {
-	try {
-		if (user === null) area("local")?.removeItem(SESSION_KEY);
-		else
-			area("local")?.setItem(
-				SESSION_KEY,
-				JSON.stringify({ u: user, at: Date.now() } satisfies SessionPointer)
-			);
-	} catch {}
-}
+import { area, assume, dropDrafts, readPointer, removeChatDrafts, tellSession } from "./storage.js";
 
 const mark = (on: boolean) => {
 	if (typeof document !== "undefined")
 		document.documentElement.toggleAttribute(SEEDED_ATTRIBUTE, on);
 };
+
+/** `user` is who this device remembers from now on, `null` for nobody. */
+function become(user: string | null): void {
+	setPersistedUser(user);
+	try {
+		if (user === null) area("local")?.removeItem(SESSION_KEY);
+		else area("local")?.setItem(SESSION_KEY, JSON.stringify({ u: user, at: Date.now() }));
+	} catch {}
+	assume(user ?? undefined);
+	mark(user !== null);
+}
+const forgetData = (user: string | undefined) => {
+	clearScope("user", user);
+	dropDrafts(user);
+};
+/** Told outside any effect: an app that signs in from one must not depend on what the listeners read. */
+const tell = (user: string | null) => untrack(() => tellSession(user));
 
 /**
  * Boot, before the first render: the person who used the app within `maxAge`, or `null`. Their user-scoped
@@ -33,14 +40,16 @@ const mark = (on: boolean) => {
  */
 export function restoreUser(options: { maxAge?: number } = {}): string | null {
 	const p = readPointer();
-	if (!p || Date.now() - p.at > (options.maxAge ?? SEED_MAX_AGE)) {
-		mark(false);
-		return null;
+	if (p && Date.now() - p.at <= (options.maxAge ?? SEED_MAX_AGE)) {
+		become(p.u);
+		return p.u;
 	}
-	setPersistedUser(p.u);
-	writePointer(p.u);
-	mark(true);
-	return p.u;
+	// Nobody is signed in here; the pointer stays, it says whose data is kept.
+	assume();
+	// What they were writing to the agent is not shown to a visitor.
+	if (p) removeChatDrafts("agent:");
+	mark(false);
+	return null;
 }
 
 /**
@@ -49,14 +58,9 @@ export function restoreUser(options: { maxAge?: number } = {}): string | null {
  */
 export function startSession(userId: string): void {
 	const p = readPointer();
-	if (p && p.u !== userId) {
-		clearScope("user", p.u);
-		dropDrafts(p.u);
-	}
-	setPersistedUser(userId);
-	writePointer(userId);
-	mark(true);
-	tellSession(userId);
+	if (p && p.u !== userId) forgetData(p.u);
+	become(userId);
+	tell(userId);
 }
 
 /**
@@ -65,13 +69,9 @@ export function startSession(userId: string): void {
  * preferences stay. The service worker's caches are separate: post `CLEAR_USER_CACHES` to it.
  */
 export function endSession(): void {
-	const p = readPointer();
-	clearScope("user", p?.u);
-	dropDrafts(p?.u);
-	setPersistedUser(null);
-	writePointer(null);
-	mark(false);
-	tellSession(null);
+	forgetData(readPointer()?.u);
+	become(null);
+	tell(null);
 	resetAllStores();
 }
 
@@ -119,12 +119,11 @@ export function createSeed<T>(key: string, options: SeedOptions = {}): Seed<T> {
 		const c = box.current;
 		return c && Date.now() - c.at <= maxAge ? c.data : undefined;
 	};
-	const seeded = fresh() !== undefined;
 	return {
 		get value() {
 			return fresh();
 		},
-		seeded,
+		seeded: fresh() !== undefined,
 		save(data) {
 			box.current = { at: Date.now(), data };
 		},

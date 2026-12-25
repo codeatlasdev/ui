@@ -100,6 +100,7 @@ With the window open, `F6` moves between page and window, `Alt+Shift+M` expands 
 - `preview(input, { signal })` on a tool says what approving would change, again after each edit. `approval` can give `fields` with a `currency` for the amount; labels come from the schema `title`.
 - Offline, messages wait and go when the network returns. A busy thread (`409`) is tried again, up to three times.
 - `resumeUrl: (threadId, runId) => url` reads a running answer again after a reload. A history with `branch` and `switchVersion` keeps versions on the server, and `key` reopens the last thread.
+- With [`startSession`](/docs/foundation/state/), a person's threads are theirs: the next one on the device starts empty, in every tab. They stay stored for when that person returns; `await history.clear()` before `endSession()` deletes them.
 - `sound` on the screen plays a cue on an answer (off by default). Find in the conversation is `Mod+F` with focus inside.
 
 ## Test without a server

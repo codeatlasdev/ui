@@ -7,6 +7,7 @@ import { armExpiry } from "./expiry.js";
 import { fail, failed, failureOf } from "./failure.js";
 import { turnsFor } from "./pending.js";
 import { save } from "./persist.js";
+import { belongs, cut } from "./person.js";
 import { attach, stream } from "./stream.js";
 
 interface Start {
@@ -48,6 +49,9 @@ function rewind(t: Thread, run: RunRecord) {
 }
 
 export async function drive(rt: Runtime, t: Thread, questionId: string, start: Start = {}) {
+	if (!belongs(rt, t)) return;
+	// Its retry, its deadline and any run before it end here.
+	cut(rt, t.id);
 	const controller = new AbortController();
 	const { signal } = controller;
 	rt.controllers.set(t.id, controller);
@@ -82,6 +86,7 @@ export async function drive(rt: Runtime, t: Thread, questionId: string, start: S
 				if (t.files[questionId]) await attach(rt, t, questionId, signal);
 				run.from = t.messages.length;
 			}
+			if (signal.aborted || !belongs(rt, t)) break;
 			const resumable = !url && !!rt.options.resumeUrl;
 			const ended = await stream(rt, t, run, signal, { resume, url }).catch((error) => {
 				if (!resumable || !(error instanceof TypeError)) throw error;
@@ -118,6 +123,8 @@ function finish(rt: Runtime, t: Thread, run: RunRecord) {
 	if (run.status !== "done") return;
 	const turn = turnsFor(rt, t).findLast((turn) => turn.id === run.questionId);
 	if (turn) rt.options.onfinish?.(turn);
+	// `onfinish` asked something: what waits goes after it.
+	if (t.busy) return;
 	const next = t.queued.shift();
 	if (next) begin(rt, t, next);
 }
@@ -125,7 +132,6 @@ function finish(rt: Runtime, t: Thread, run: RunRecord) {
 export function retryThread(rt: Runtime, t: Thread) {
 	const run = lastRun(t);
 	if (t.busy || !run || (run.status !== "failed" && run.status !== "stopped")) return;
-	clearTimeout(rt.timers.get(t.id));
 	const at = t.messages.findIndex((m) => m.id === run.questionId);
 	if (at < 0) return;
 	// Retry never repeats an action: what already succeeded stays, and the agent goes on from it.
@@ -134,5 +140,5 @@ export function retryThread(rt: Runtime, t: Thread) {
 		if (t.messages[i]?.role === "tool" && !t.messages[i]?.error) keep = i;
 	t.messages.length = keep + 1;
 	closeCalls(t.messages, "interrupted");
-	void drive(rt, t, run.questionId, { context: run.context, resume: run.resume?.slice() });
+	void drive(rt, t, run.questionId, { context: run.context, resume: run.resume });
 }

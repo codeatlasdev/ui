@@ -1,6 +1,7 @@
 // The reactive state of the runtime: one object per thread.
 import { untrack } from "svelte";
 import { SvelteMap, SvelteSet } from "svelte/reactivity";
+import { signedIn } from "../../state/storage.js";
 import type { AgentChatOptions, ContextItem } from "../types.js";
 import type { Runtime, Thread } from "./context.js";
 
@@ -8,6 +9,8 @@ export function createRuntime(options: AgentChatOptions): Runtime {
 	const ui = $state<Runtime["ui"]>({ activeId: "", attached: [], list: [], artifact: null });
 	const rt: Runtime = {
 		options,
+		owner: signedIn(),
+		first: options.threadId,
 		tools: new Map((options.tools ?? []).map((t) => [t.name, t])),
 		threads: new SvelteMap<string, Thread>(),
 		controllers: new Map(),

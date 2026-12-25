@@ -4,6 +4,7 @@ import { reducedMotion } from "../../stores/reduced-motion.svelte.js";
 import { cueFor, type SoundProp, soundBus } from "../../utils/sound-bus.js";
 import { CONTEXT_TYPE, readContext } from "../ask.js";
 import type { AgentChatController } from "../types.js";
+import { busy } from "./text.js";
 
 /** The skeleton waits 150 ms: a quick load never flashes one. */
 export function useSlow(loading: () => boolean) {
@@ -33,9 +34,8 @@ export function useAnswerSound(
 	$effect(() => {
 		const status = chat().status;
 		untrack(() => {
-			const answered = status === "ready" && (before === "streaming" || before === "submitted");
+			const cue = status === "ready" && busy(before) && cueFor(sound(), "success");
 			before = status;
-			const cue = answered && cueFor(sound(), "success");
 			if (cue) soundBus.emit(cue);
 		});
 	});

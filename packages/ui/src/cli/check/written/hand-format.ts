@@ -44,7 +44,9 @@ export function checkHandFormat(roots: Node[], src: string, report: Report) {
 					);
 				else if (prop === "toFixed") {
 					const at = (callee.property as any).start as number;
-					const before = src.slice(src.lastIndexOf("\n", at) + 1, at);
+					// A sign stands close; one space for many, as the pattern has three places that could take them.
+					const near = src.slice(Math.max(0, at - 200), at);
+					const before = near.slice(near.lastIndexOf("\n") + 1).replace(/\s+/g, " ");
 					if (SIGN_BEFORE.test(before) || SIGN_AFTER.test(src.slice(at + prop.length, at + 60)))
 						report(
 							"hand-format",

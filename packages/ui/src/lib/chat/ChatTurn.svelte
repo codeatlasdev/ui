@@ -7,6 +7,7 @@
   import ChatApproval from './ChatApproval.svelte';
   import ChatTrace from './ChatTrace.svelte';
   import { toolLabel } from './tools.js';
+  import { flat } from './sources.js';
   import { cardPart } from './view.js';
   import '../components/bare-button.css';
   import './chat-turn.css';
@@ -47,7 +48,6 @@
   const tools = $derived(chat.options.tools ?? []);
   const find = (name: string) => tools.find((tool) => tool.name === name);
   const running = $derived(turn.status === 'running');
-  const flat = (parts: readonly TurnPart[]): TurnPart[] => parts.flatMap((p) => (p.kind === 'subagent' ? [p, ...flat(p.parts)] : [p]));
   const calls = $derived(flat(turn.parts).filter((p): p is ToolTurnPart => p.kind === 'tool'));
   const hasView = (p: TurnPart) => p.kind === 'tool' && !!find(p.name)?.view;
   const traced = $derived(turn.parts.filter((p) => !hasView(p)));

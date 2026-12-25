@@ -61,8 +61,8 @@ export interface Persisted<T> {
 	destroy(): void;
 }
 
-const isBrowser = () => typeof window !== "undefined" && typeof document !== "undefined";
-const isObject = (v: unknown): v is object => typeof v === "object" && v !== null;
+const isBrowser = () => typeof document !== "undefined";
+const isObject = (v: unknown): v is object => !!v && typeof v === "object";
 const clone = <T>(v: T): T => (isObject(v) ? structuredClone(v) : v);
 
 let user: string | null = null;
@@ -102,12 +102,10 @@ export function clearScope(scope: "user", userId?: string): void {
 		return owner !== undefined && (userId === undefined || owner === userId);
 	};
 	for (const kind of ["local", "session"] as const) {
-		const store = area(kind);
+		const store = area(kind) as Storage;
 		try {
-			if (store)
-				for (const key of Array.from({ length: store.length }, (_, i) => store.key(i) as string))
-					if (mine(key)) store.removeItem(key);
-		} catch {}
+			for (const key of Object.keys(store)) if (mine(key)) store.removeItem(key);
+		} catch {} // Blocked storage is `null`: nothing to remove.
 	}
 	// A value changed a moment ago may not be stored yet: empty what is live, and drop its pending write.
 	for (const [key, set] of live) if (mine(key)) for (const p of set) p.receive(null);

@@ -69,18 +69,27 @@ export interface SessionPointer {
 	at: number;
 }
 
+const stored = () => area("local")?.getItem(SESSION_KEY);
+
 /** Who `startSession` last said is signed in on this device; `null` after `endSession` or without sessions. */
 export function readPointer(): SessionPointer | null {
 	try {
-		const p = JSON.parse(area("local")?.getItem(SESSION_KEY) ?? "null") as SessionPointer | null;
-		return p && typeof p.u === "string" && typeof p.at === "number" ? p : null;
+		// Nothing stored is `null`, which parses to `null`.
+		const p = JSON.parse(stored() as string) as SessionPointer | null;
+		return p?.u && p.at >= 0 ? p : null;
 	} catch {
 		return null;
 	}
 }
 
+/** What this page knows about the stored `raw`: its session is too old, or another one could not be written. */
+let known: { raw?: string | null; user?: string } = { raw: "" };
+/** `user` is signed in for this page until the storage says something new. Other tabs are told nothing. */
+export const assume = (user?: string): void => void (known = { raw: stored(), user });
+
 /** Who is signed in, `undefined` without sessions. */
-export const signedIn = (): string | undefined => readPointer()?.u;
+export const signedIn = (): string | undefined =>
+	known.raw === stored() ? known.user : readPointer()?.u;
 
 /** `key` for the person signed in; `key` itself without sessions. */
 export const personKey = (key: string): string => {
@@ -96,8 +105,7 @@ function removeKeys(prefix: string): void {
 	try {
 		// Blocked storage is `null`: reading it throws, and there is nothing to remove.
 		const store = area("local") as Storage;
-		for (const key of Array.from({ length: store.length }, (_, i) => store.key(i) as string))
-			if (key.startsWith(prefix)) store.removeItem(key);
+		for (const key of Object.keys(store)) if (key.startsWith(prefix)) store.removeItem(key);
 	} catch {}
 }
 
@@ -108,9 +116,9 @@ let draftClears = 0;
  */
 export const draftStamp = (): string => `${draftClears}:${readPointer()?.u}`;
 
-export function removeChatDrafts(): void {
+export function removeChatDrafts(of = ""): void {
 	draftClears++;
-	removeKeys(CHAT_DRAFT_PREFIX);
+	removeKeys(CHAT_DRAFT_PREFIX + of);
 }
 
 /** Chat drafts are not per person; step-form drafts are per `scope`, of which `user`'s and unscoped go. */

@@ -2,7 +2,7 @@ import { afterAll, describe, expect, it } from "bun:test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { HOOKS } from "../../src/cli/agents/hooks.ts";
-import { addTypeErrors, HOOK_TYPES_TIMEOUT_MS } from "../../src/cli/check/type-check.ts";
+import { addTypeErrors, HOOK_TYPES_TIMEOUT_MS, ours } from "../../src/cli/check/type-check.ts";
 import type { CheckResult } from "../../src/cli/check/types.ts";
 import { cleanTmp, tmpDir } from "../_helpers/tmp";
 
@@ -68,5 +68,23 @@ describe("check --types (#2473)", () => {
 		const app = join(outer, "app");
 		mkdirSync(join(app, ".git"), { recursive: true });
 		expect(addTypeErrors(app, result()).notes[0]).toContain("svelte-check is not installed");
+	});
+
+	it.skipIf(!process.getuid)("runs no svelte-check another user of the machine left there", () => {
+		const app = tmpDir("ca-types-owner-");
+		const bin = join(app, "node_modules/svelte-check/bin");
+		mkdirSync(bin, { recursive: true });
+		mkdirSync(join(app, ".git"));
+		writeFileSync(join(bin, "svelte-check"), "console.log('1 COMPLETED')");
+		expect(addTypeErrors(app, result()).notes).toEqual([]);
+		const me = process.getuid?.() ?? 0;
+		const run = (theirs: number, project: number) =>
+			ours("bin", "app", (path) => (path === "app" ? project : theirs));
+		expect([run(me + 1, me), run(me, me + 1), run(0, me), run(me + 1, me + 1)]).toEqual([
+			false,
+			true,
+			true,
+			true,
+		]);
 	});
 });

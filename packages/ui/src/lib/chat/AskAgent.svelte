@@ -82,7 +82,7 @@
   async function expand() {
     const id = thread;
     open = false;
-    if (id) await chat.openThread(id);
+    if (id && turns.length) await chat.openThread(id);
     onexpand?.();
   }
 </script>

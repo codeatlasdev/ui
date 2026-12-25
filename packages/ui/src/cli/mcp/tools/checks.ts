@@ -22,20 +22,14 @@ export function registerChecksTools(server: McpServer): void {
 		"check_svelte",
 		{
 			description:
-				"Static check of a Svelte file against the library, no browser, in milliseconds: a component or name imported from @codeatlasdev/ui that does not exist, a prop the component does not have (with the nearest real name), an import that reaches into the package's files, a deprecated component (with its replacement), app CSS on a `.ca-*` class that is not a stable part, plus the lint rules (literal colors and sizes, inline styles, `:global(.ca-*)`, visible text not read from messages). This is not a compile: type errors need `types: true` (with `path`). Every finding has file:line:column, the rule id (get_rules explains it) and a fix that names the real API. Run it on every .svelte file you write or edit and fix only what it names; then check again. Pass `source` (the file's text; `file` names it for the report) or `path` (relative to the working directory). The rules of ui-guard.config.json in the working directory apply.",
+				"Static check of a Svelte file against the library, no browser, in milliseconds: a component or name imported from @codeatlasdev/ui that does not exist, a prop the component does not have (with the nearest real name), an import that reaches into the package's files, a deprecated component (with its replacement), app CSS on a `.ca-*` class that is not a stable part, plus the lint rules (literal colors and sizes, inline styles, `:global(.ca-*)`, visible text not read from messages). This is not a compile: type errors need `codeatlas-ui check --types <file>` in a terminal. Every finding has file:line:column, the rule id (get_rules explains it) and a fix that names the real API. Run it on every .svelte file you write or edit and fix only what it names; then check again. Pass `source` (the file's text; `file` names it for the report) or `path` (relative to the working directory). The rules of ui-guard.config.json in the working directory apply.",
 			inputSchema: args({
 				source: z.string().optional(),
 				file: z.string().optional(),
 				path: z.string().optional(),
-				types: z
-					.boolean()
-					.optional()
-					.describe(
-						"With `path`: run the project's svelte-check too and report its errors in that file. Takes as long as svelte-check does."
-					),
 			}),
 		},
-		async ({ source, file, path, types }) => {
+		async ({ source, file, path }) => {
 			if ((source === undefined) === (path === undefined))
 				return fail("Pass exactly one of `source` (the file's text) or `path`.");
 			try {
@@ -46,7 +40,7 @@ export function registerChecksTools(server: McpServer): void {
 				]);
 				checkCatalog ??= loadCatalog(DIST);
 				const answer = checkSvelte(
-					path !== undefined ? { path, types } : { source: source as string, file },
+					path !== undefined ? { path } : { source: source as string, file },
 					checkCatalog
 				);
 				return answer.ok ? text(answer.text) : fail(answer.text);

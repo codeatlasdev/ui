@@ -22,8 +22,14 @@ const LAZY_CHAT = CHAT_PARTS.map((name) => `*/${name}.svelte`);
 
 export const CHAT_ENTRIES: Entry[] = [
 	// What an app loads with the chat; the parts it loads on first use are the entries below.
-	peers("./chat", "chat/index.js", ["shiki", ...LAZY_CHAT, "*/attachments.js"]),
+	peers("./chat", "chat/index.js", [
+		"shiki",
+		...LAZY_CHAT,
+		"*/attachments.js",
+		"*/history-store.js",
+	]),
 	subpath("./chat: part, attachments", "chat/attachments.js"),
+	subpath("./chat: part, history", "chat/history-store.js"),
 	...CHAT_PARTS.map((name): Entry => ({
 		name: `./chat: part, ${name}`,
 		js: `export { default } from "./chat/view/lazy/${name}.svelte";`,
@@ -36,6 +42,8 @@ export const CHAT_ENTRIES: Entry[] = [
 		name: "./chat: createAgentChat only",
 		js: 'export { createAgentChat } from "./chat/index.js";',
 		requires: "chat/index.js",
+		// Unused here, but bundled in one file they make esbuild wrap every module they share: bytes no app loads.
+		external: [...LAZY_CHAT, "*/history-store.js"],
 	},
 	{
 		name: "./chat: closed AgentWindow",

@@ -13,6 +13,7 @@
   import { agentChat } from '../../i18n/groups/agentChat.js';
   import { fixedBar } from '../../stores/bar-insets.svelte.js';
   import { useMessages } from '../../i18n/state.svelte.js';
+  import { busy } from './text.js';
   import type { AgentChatController } from '../types.js';
 
   /** Under the log: jump to latest, follow-ups, context chips and the composer. */
@@ -39,15 +40,20 @@
   }
   /** Files dropped on the chat, under the same limits as the composer's. */
   export function add(list: File[]) {
-    const count = attachments?.maxFiles;
-    const { accepted, rejected } = admitFiles(list, { accept: attachments?.accept, maxSize: attachments?.maxSize, limits: count === undefined ? undefined : { count }, taken: files.length });
+    const { accepted, rejected } = admitFiles(list, { accept: attachments?.accept, maxSize: attachments?.maxSize, limits: { count: attachments?.maxFiles }, taken: files.length });
     files = [...files, ...accepted];
     reject(rejected);
     if (refused.length) announce(refused.join(' '), 'assertive');
   }
   let draft = $state('');
   let files = $state<File[]>([]);
-  const busy = $derived(chat.status === 'submitted' || chat.status === 'streaming');
+  // Files stay out of any other conversation: the next person has another one.
+  $effect.pre(() => {
+    void chat.threadId;
+    files = [];
+    refused = [];
+  });
+  const running = $derived(busy(chat.status));
   const attachments = $derived(chat.options.attachments);
   const triggers = $derived<ComposerTrigger[]>(
     commands.length
@@ -101,7 +107,7 @@
     bind:files
     draftKey="agent:{chat.threadId}"
     placeholder={placeholder ?? t().agentChat.placeholder}
-    streaming={busy}
+    streaming={running}
     allowSendWhileStreaming
     onstop={() => chat.stop()}
     onsend={(text, sent) => {

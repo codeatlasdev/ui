@@ -137,7 +137,7 @@
             </span>
           {/if}
           {#if title}<h2 class="ca-agent-chat__title">{title}</h2>{:else}<span class="ca-agent-chat__title"></span>{/if}
-          {#if header}{@render header()}{/if}
+          {@render header?.()}
           {#if !empty}
             <IconButton variant="ghost" tone="neutral" aria-label={t().agentChat.newChat} onclick={() => chat.newThread()}><Plus size={20} /></IconButton>
           {/if}

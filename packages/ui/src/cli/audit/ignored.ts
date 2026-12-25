@@ -21,6 +21,12 @@ export function addIgnored(to: IgnoredReport[], i: IgnoredFinding): void {
 	});
 }
 
+/** `lines` for an agent: a page that excuses without end must not push the findings out of the answer. */
+export const capped = (lines: string[], most = 12): string[] => [
+	...lines.slice(0, most).map((l) => (l.length > 300 ? `${l.slice(0, 300)}…` : l)),
+	...(lines.length > most ? [`  … ${lines.length - most} more in the report file`] : []),
+];
+
 /** One line per exception, under a count: an exception nobody sees is a hidden defect. */
 export function ignoredLines(report: AuditReport): string[] {
 	const all = report.routes.flatMap((r) =>

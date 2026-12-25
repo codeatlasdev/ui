@@ -17,3 +17,9 @@ export async function until(check: () => unknown) {
 	await tick();
 	expect(check()).toBeTruthy();
 }
+
+/** Runs `fn` as an app's `$effect`; returns the stop. */
+export const inEffect = (fn: () => void) =>
+	$effect.root(() => {
+		$effect(fn);
+	});

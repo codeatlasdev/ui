@@ -3,9 +3,10 @@ import { parsePartial } from "../json.js";
 import { resultOf } from "../reducer.js";
 import { validate } from "../tools.js";
 import type { ChatTool, RunRecord } from "../types.js";
-import { callIn, newId, plain, type Runtime, type Thread } from "./context.js";
-import { pendingOf } from "./pending.js";
+import { callIn, newId, plain, type Runtime, type Thread, toolOf } from "./context.js";
+import { decisionOf, pendingOf } from "./pending.js";
 import { save } from "./persist.js";
+import { belongs } from "./person.js";
 
 function result(t: Thread, callId: string, content: string, error?: string) {
 	const message = { id: newId(), role: "tool" as const, toolCallId: callId, content };
@@ -15,33 +16,37 @@ function result(t: Thread, callId: string, content: string, error?: string) {
 async function limited(tool: ChatTool, input: unknown, toolCallId: string, signal: AbortSignal) {
 	const limit = tool.timeoutMs ?? 30_000;
 	const own = new AbortController();
-	const stop = () => own.abort(signal.reason);
-	signal.addEventListener("abort", stop, { once: true });
-	const timer = limit > 0 ? setTimeout(() => own.abort("timeout"), limit) : undefined;
 	const cut = Promise.withResolvers<never>();
-	own.signal.addEventListener("abort", () => cut.reject(own.signal.reason), { once: true });
+	// Released first: a tool that ends on its signal would answer with its own error.
+	const end = (reason: unknown) => {
+		cut.reject(reason);
+		own.abort(reason);
+	};
+	const stop = () => end(signal.reason);
+	signal.addEventListener("abort", stop);
+	const timer = limit > 0 && setTimeout(end, limit, new Error("The tool did not respond"));
 	try {
 		// A tool that ignores its signal is still released.
-		const run = Promise.resolve(tool.execute?.(input, { signal: own.signal, toolCallId }));
-		return await Promise.race([run, cut.promise]);
-	} catch (error) {
-		if (own.signal.reason === "timeout") throw new Error("The tool did not respond");
-		throw error;
+		return await Promise.race([
+			tool.execute?.(input, { signal: own.signal, toolCallId }),
+			cut.promise,
+		]);
 	} finally {
-		clearTimeout(timer);
+		clearTimeout(timer || undefined);
 		signal.removeEventListener("abort", stop);
 	}
 }
 
 async function execute(rt: Runtime, t: Thread, callId: string, signal: AbortSignal) {
 	const call = callIn(t, callId);
-	const tool = rt.tools.get(call?.function.name ?? "");
+	const tool = toolOf(rt, call);
 	if (!call || !tool?.execute) return result(t, callId, "Unknown tool", "Unknown tool");
-	const decision = Object.hasOwn(t.decisions, callId) ? t.decisions[callId] : undefined;
+	const decision = decisionOf(t, callId);
 	if (decision && !decision.approved) return result(t, callId, '{"denied":true}', "denied");
 	const raw = decision?.input ?? parsePartial(call.function.arguments);
 	const checked = await validate(tool.inputSchema, plain(raw));
-	if (signal.aborted) return;
+	// Nothing runs for a person who left meanwhile.
+	if (!belongs(rt, t) || signal.aborted) return;
 	if ("error" in checked) return result(t, callId, checked.error, checked.error);
 	if (decision?.input !== undefined) call.function.arguments = JSON.stringify(decision.input);
 	// Recorded before it runs: after a reload this call reads "interrupted", it never runs twice.

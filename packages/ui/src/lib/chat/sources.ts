@@ -1,8 +1,9 @@
 // What a turn read, and the citation markers that point at it.
 import type { ChatTool, ChatTurn, RunRecord, TurnPart, TurnSourceItem } from "./types.js";
 
-const flat = (parts: readonly TurnPart[]): TurnPart[] =>
-	parts.flatMap((p) => (p.kind === "subagent" ? flat(p.parts) : [p]));
+/** Every part, those inside subagents after their subagent. */
+export const flat = (parts: readonly TurnPart[]): TurnPart[] =>
+	parts.flatMap((p) => (p.kind === "subagent" ? [p, ...flat(p.parts)] : [p]));
 
 function named(tools: Map<string, ChatTool>, part: TurnPart): TurnSourceItem[] {
 	if (part.kind === "activity" && part.activityType === "sources") {
