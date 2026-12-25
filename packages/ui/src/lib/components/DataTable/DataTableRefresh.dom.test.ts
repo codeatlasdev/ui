@@ -85,7 +85,7 @@ describe("DataTable loading and refreshing (#2620)", () => {
 	});
 
 	it("breaks ties by rowId when it sorts itself", () => {
-		const sorted = searchAndSort(rows, "", [{ id: "group", desc: false }], (r) => r.id);
+		const sorted = searchAndSort(rows, "", [{ id: "group", desc: false }], columns, (r) => r.id);
 		expect(sorted.map((r) => r.id)).toEqual(["a", "b"]);
 	});
 });

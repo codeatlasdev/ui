@@ -59,7 +59,7 @@ describe("DataTable row selection (#2329)", () => {
 			[...container.querySelectorAll("tbody tr[data-row]")].map((tr) => tr.textContent?.trim());
 		await click(byRole(container, "button", { name: "Name" }));
 		await click(byRole(container, "button", { name: "Name" }));
-		expect(order()[0]).toBe("Row 9");
+		expect(order()[0]).toBe("Row 11");
 		expect(count(container)).toBe("1 selected");
 		await click(byRole(container, "button", { name: "Name" }));
 		expect((box(container, "Select Row 2") as HTMLInputElement).checked).toBe(true);
