@@ -29,7 +29,7 @@ A finding of your own is kept only when all three are written down:
 | **Measured value** | What the page or the code shows, quoted: a number, a selector, a `file:line` | `AppList` at `routes/deals/+page.svelte:42` has no `empty` snippet; 0 rows renders a blank table |
 | **One change** | The single edit that fixes it, with the library piece | add `{#snippet empty()}<EmptyState title="No deals yet" />{/snippet}` |
 
-Missing a proof: drop the finding, or ask the question it was. "Feels cluttered", "could be bolder", "I would prefer" are candidates, not findings. Taste is theme and style, which the person configures.
+Missing a proof: drop the finding, or ask the question it was. "Feels cluttered", "could be bolder", "I would prefer" are candidates, not findings. Colour and shape preferences are theme, which the person configures. But "nothing dominates", "it could be any product" and "the next step is not visible" are not taste: report them under **Picture**, with the statement of [design](./design.md) step 6 that got a NO and the place that shows it.
 
 ## 4. Rank by what it costs the person
 
