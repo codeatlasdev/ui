@@ -91,7 +91,7 @@
     }
 
     .ca-mobile-header__title--custom {
-      flex-basis: var(--ca-space-16);
+      flex-basis: min-content;
       display: flex;
       align-items: center;
     }
