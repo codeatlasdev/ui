@@ -141,6 +141,7 @@ bunx @codeatlasdev/ui audit http://localhost:5173 --runtime-allow "[vite]" --run
 - `stuck-loading`: a skeleton, spinner or `aria-busy` region still there 5 s after the load. One meant to run for ever takes `data-ca-audit-ignore` with `stuck-loading:` and the reason.
 - `request-loop`: one method and URL asked more than 5 times in 5 s. Allow intended polling with `--runtime-allow <url>`.
 - `pane-gutter`: above 768 px, text, a control or a card of `<main>` under 12 px from the window, a sidebar or a panel, or past the window. Mark a deliberate full bleed `data-ca-bleed`.
+- `button-fit`: under 600 px, a button past the side of the window, even when the page clips it and nothing scrolls, or a label of up to six words on two lines. A sideways scroller, a card and a disclosure are left alone.
 - `frame-needless-scroll`: a page or pane scrolls although its words, pictures and controls would fit without its screen-high `min-height` and padding.
 - `frame-phantom-scroll`: the document scrolls 96 px or less because a screen-high `min-height` adds its padding (`box-sizing: content-box`).
 - `frame-double-scrollbar`: a pane over half of the screen scrolls inside a box that itself scrolls less than half a screen. A sticky side column and a boxed scroller in a long document are left alone.

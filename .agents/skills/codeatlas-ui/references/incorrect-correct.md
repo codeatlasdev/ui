@@ -220,6 +220,7 @@ const fullName = $derived(`${first} ${last}`);
 | `mixed-language` | One screen, one language | Translate it, or set `lang` on `<html>` and `locale` on `I18nProvider`. A quote gets its own `lang`. |
 | `accessible-name` | Controls and images have a name | `aria-label` on `IconButton`, `label`/`hideLabel` on a field, `alt` on `Image`. |
 | `lone-action` | A phone's first row is not one button | `icon` on the `secondary` of a `Screen`, or `barActions` on `PageShell`: an icon button in the shell's bar. |
+| `button-fit` | A phone's button is whole | A shorter label, or padding and font size that shrink with the width. Look at 320px in every language. |
 | `stacked-fields` | Filters sit in a row | `Toolbar`, `FilterBar` or `filters` of `PageShell`. |
 | `pane-gutter` | Content keeps a gutter from its pane on a wide screen | Use `PageShell` content or `--ca-page-px`; `data-ca-bleed` marks a full bleed. |
 | `frame-needless-scroll` | One scrollbar | Drop the screen-high `min-height`. |

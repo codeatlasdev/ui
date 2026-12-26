@@ -39,6 +39,18 @@ export const craftScreen: Rule[] = [
 		detector: "lone-action",
 	},
 	{
+		id: "button-fit",
+		title: "A phone's button is whole",
+		check: "Under 600px, no button is cut by the window and no short label wraps.",
+		why: "A cut or broken main button looks unfinished.",
+		fix: "A shorter label, or padding and font size that shrink with the width. Look at 320px in every language.",
+		strength: "heuristic",
+		sources: [],
+		severity: "error",
+		checkable: "dom",
+		detector: "button-fit",
+	},
+	{
 		id: "stacked-fields",
 		title: "Filters sit in a row",
 		check: "At 900px or more, loose fields do not stack at full width.",

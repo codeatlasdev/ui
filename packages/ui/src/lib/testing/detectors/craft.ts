@@ -19,6 +19,7 @@
  * | `stacked-fields` | filters stacked at full width on a wide screen (#2609) |
  * | `pane-gutter` | content glued to an edge of its pane, or past the window, on a wide screen (#2607) |
  * | `frame` | needless, phantom and double scroll, a crowded header, an empty runaway column (#2823) |
+ * | `button-fit` | on a phone, a button cut by the window edge or with its label on two lines (#3056) |
  *
  * ```ts
  * import { detectCraft } from "@codeatlasdev/ui/testing/detectors/craft";
@@ -60,6 +61,7 @@ const IN_PAGE: (() => Promise<{ craftInPage: () => Finding[]; setup?: () => void
 	() => import("./stacked-fields.js"),
 	() => import("./pane-gutter.js"),
 	() => import("./frame.js"),
+	() => import("./button-fit.js"),
 ];
 
 /** Runs the craft detectors on a Playwright `Page` or the `Window` this code runs in; findings, errors first. */
