@@ -6,7 +6,6 @@
   import { commandPalette } from '../../i18n/groups/commandPalette.js';
   import { createPresence } from '../../primitives/index.js';
   import { modalLayer } from '../Dialog/modal-layer.svelte.js';
-  import '../layer-text.css';
   import '../Dialog/dialog.css';
   import './command-palette-item.css';
   import CommandPaletteItem from './CommandPaletteItem.svelte';

@@ -11,7 +11,6 @@
   import Kbd from '../Kbd/Kbd.svelte';
   import DocsSearchRow from './DocsSearchRow.svelte';
   import DocsSearchSuggestions from './DocsSearchSuggestions.svelte';
-  import '../layer-text.css';
   import '../Dialog/dialog.css';
   import { searchDocs, type DocsSearchResult } from './search.js';
   import type { DocsSearchEntry } from './types.js';

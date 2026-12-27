@@ -3,7 +3,7 @@
  * so it inherits the text style of whoever opens it: a popover in a `nowrap` header ran across the window. Every
  * inherited property that changes how text is laid out or whether it can be used starts again here; `direction` is
  * the page's. Zero specificity, so what a layer sets on purpose (a tooltip's size, a menu's cursor) wins.
- * Every component that draws a layer root imports it.
+ * `dialog.css`, `floating-layer.css` and the other layer sheets import it; `layer-text.dom.test.ts` holds every root to it.
  */
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
 @layer ca.components {

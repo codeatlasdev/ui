@@ -10,7 +10,6 @@
 	import { Spring } from "svelte/motion";
 	import { scrollFocusable } from "../../actions/scroll-focusable.js";
 	import { reducedMotion } from "../../stores/reduced-motion.svelte";
-	import '../layer-text.css';
 	import "../Dialog/dialog.css";
 	import { bodyDrag, leaves, nearestPoint } from "./drag.js";
 	import { mediaBelow } from "../Layout/breakpoints.js";

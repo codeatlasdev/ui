@@ -36,8 +36,8 @@ describe("component stylesheets are layered", () => {
 			const outside = css
 				.replace(/\/\*[\s\S]*?\*\//g, "")
 				.replace(order as string, "")
-				// The one text reset of every layer (#3084), itself layered.
-				.replace('@import "../layer-text.css";', "")
+				// A sheet may bring another along; each is held to this same rule.
+				.replace(/@import "[^"]+\.css";/g, "")
 				.replace(/@layer ca\.components \{[\s\S]*\}\s*$/, "")
 				.trim();
 			expect(outside).toBe("");

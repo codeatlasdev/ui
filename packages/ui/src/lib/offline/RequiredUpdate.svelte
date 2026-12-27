@@ -3,7 +3,6 @@
   import { useMessages } from '../i18n/state.svelte.js';
   import { offline } from '../i18n/groups/offline.js';
   import Button from '../components/Button/Button.svelte';
-  import '../components/layer-text.css';
   import '../components/Dialog/dialog.css';
 
   let { onreload }: { onreload: () => void } = $props();

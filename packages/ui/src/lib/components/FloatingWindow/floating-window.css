@@ -1,6 +1,7 @@
 /* FloatingWindow. Imported by FloatingWindow.svelte. Public `ca-floating*` class contract. */
 
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@import "../layer-text.css";
 @layer ca.components {
   dialog.ca-floating {
     position: fixed;

@@ -96,7 +96,7 @@
 	"packages/ui/src/lib/components/HoverCard/HoverCard.svelte": 207,
 	"packages/ui/src/lib/components/InstallPrompt/InstallPrompt.svelte": 270,
 	"packages/ui/src/lib/components/Kanban/Kanban.svelte": 1261,
-	"packages/ui/src/lib/components/Lightbox/Lightbox.svelte": 412,
+	"packages/ui/src/lib/components/Lightbox/Lightbox.svelte": 407,
 	"packages/ui/src/lib/components/LiveList/LiveList.svelte": 262,
 	"packages/ui/src/lib/components/MasterDetail/MasterDetail.svelte": 309,
 	"packages/ui/src/lib/components/MediaGrid/MediaGrid.svelte": 262,
