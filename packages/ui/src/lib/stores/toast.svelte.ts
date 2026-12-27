@@ -1,4 +1,5 @@
 // ─── Toast store ──────────────────────────────────────────────────────────────
+import { DEV } from "esm-env";
 import { errorMessage } from "../utils/error-message.js";
 import { uid } from "../utils/index.js";
 import { command, ignoredOnServer } from "./command.js";
@@ -209,16 +210,13 @@ function createToastStore() {
 			}),
 		});
 
+		const id = existing?.id ?? opts.id ?? uid("toast");
 		if (existing) {
 			const count = byId ? 1 : (existing.count ?? 1) + 1;
-			items = items.map((t) => (t === existing ? make(t.id, count) : t));
-			arm(existing.id, duration);
-			return existing.id;
-		}
-
-		const id = opts.id ?? uid("toast");
-		items = trim([...items, make(id, 1)]);
+			items = items.map((t) => (t === existing ? make(id, count) : t));
+		} else items = trim([...items, make(id, 1)]);
 		arm(id, duration);
+		if (DEV) void import("./toast-warn.svelte.js");
 		return id;
 	}
 

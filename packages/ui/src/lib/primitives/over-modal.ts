@@ -27,7 +27,7 @@ export function overModal(node: HTMLElement): () => void {
 		}
 		modal.append(node);
 		node.popover = "manual";
-		if (node.isConnected && !node.matches(":popover-open")) node.showPopover();
+		if (node.isConnected && !node.matches(":popover-open")) node.showPopover?.();
 	};
 	sync();
 	document.addEventListener("layerchange", sync);

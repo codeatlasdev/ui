@@ -7,6 +7,7 @@ import type { RuntimeObserver } from "../../lib/testing/audit-runtime.ts";
 import { DETECTORS, detect, type Finding } from "../../lib/testing/detectors.ts";
 import { CRAFT_DETECTORS } from "../../lib/testing/detectors/craft-defaults.ts";
 import { detectCraft } from "../../lib/testing/detectors/craft.ts";
+import { noticeUnderModalInPage } from "../../lib/testing/detectors/notice-under-modal.ts";
 import { detectOptIn, type OptInDetectorName } from "../../lib/testing/detectors/opt-in.ts";
 import { detectPage, PAGE_DETECTORS, type PageLike } from "../../lib/testing/detectors/page.ts";
 import { stylesheetInPage } from "../../lib/testing/detectors/stylesheet.ts";
@@ -55,6 +56,8 @@ async function judgePage(
 		...(await detectOptIn(page, {
 			only: ["painted-over", ...(o.detectors ?? []).filter(isPageDetector)],
 		})),
+		// After `detect`, which installs the selector it names a region with (#3078).
+		...((await page.evaluate(noticeUnderModalInPage)) as Finding[]),
 	];
 	const unmeasured = Number(await page.evaluate(unmeasuredInPage));
 	if (unmeasured > 0) notes.push(unmeasuredNote(unmeasured));
@@ -89,4 +92,6 @@ export async function judgeVisit(
 export const explained = (d: Finding) =>
 	d.detector === "global-stylesheet"
 		? findingFrom(getRule(d.detector) as Rule, d.message, { selector: d.selector })
-		: explain(d);
+		: d.detector === "notice-under-modal"
+			? findingFrom(getRule("painted-over") as Rule, d.message, { selector: d.selector })
+			: explain(d);
