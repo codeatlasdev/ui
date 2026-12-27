@@ -8,6 +8,8 @@
   import { appSettings } from '../../i18n/groups/appSettings.js';
   import PageBack from '../PageShell/PageBack.svelte';
   import '../page-title.css';
+  import { DEV } from 'esm-env';
+  import { scrollFocusable } from '../../actions/scroll-focusable.js';
   /**
    * AppSettings: settings/preferences page layout.
    *
@@ -25,11 +27,11 @@
    * └────────────┴─────────────────────────────────────────────────┘
    *
    * Behavior:
+   * - Who scrolls is `scroll`: `self` (default) is the content pane under a fixed header and nav; `page`
+   *   (default when `embedded`) leaves it to the host page. A desktop window is a fixed-height column that
+   *   does not scroll: there, `embedded scroll="self"`.
    * - The right-hand content takes ALL the available width, with no max-width on the container.
    *   FormSection, not AppSettings, controls the maximum width of fields.
-   * - Left nav: fixed, does not scroll.
-   * - Right-hand content: the only block that scrolls.
-   * - Header: pinned to the top.
    *
    * Minimal usage, with internally managed state:
    *
@@ -92,6 +94,12 @@
      * own and no horizontal or top page padding, so the content aligns with the shell's.
      */
     embedded?:     boolean;
+    /**
+     * Who scrolls. `'self'`: the settings keep the height of their host, the nav stays and the content scrolls
+     * (the host gives a height: a fixed-height column, a desktop window). `'page'`: the host page scrolls.
+     * Default: `'page'` when `embedded`, else `'self'`.
+     */
+    scroll?:       'page' | 'self';
     class?:        string;
     /** Receives the active tab value as its first argument */
     children?:     Snippet<[string]>;
@@ -111,6 +119,7 @@
     backLabel,
     onback,
     embedded = false,
+    scroll,
     aside,
     asideLabel,
     asideWidth, asideKind, stickyOffset, contentReady,
@@ -119,6 +128,15 @@
     ...rest
   }: Props = $props();
   const titleClass = pageTitleClass();
+  const scroller = $derived(scroll ?? (embedded ? 'page' : 'self'));
+  // Development only: an embedded page that a clipping host cuts says so (#3079).
+  function warnIfCut(node: HTMLElement) {
+    if (!DEV || !embedded || scroller !== 'page') return;
+    let stop: (() => void) | undefined;
+    let gone = false;
+    void import('./cut-warn.js').then((m) => { if (!gone) stop = m.watch(node); });
+    return () => { gone = true; stop?.(); };
+  }
 
   function selectTab(value: string) {
     activeTab = value;
@@ -126,7 +144,7 @@
   }
 </script>
 
-<div {...rest} class={['ca-app-settings', className, { 'ca-app-settings--embedded': embedded }]}>
+<div {...rest} class={['ca-app-settings', `ca-app-settings--${scroller}`, className, { 'ca-app-settings--embedded': embedded }]} {@attach warnIfCut}>
 
   <!-- ── Header ─────────────────────────────────────────────────── -->
   {#if !embedded && (title || description || actions || backHref)}
@@ -173,8 +191,8 @@
       {/each}
     </div>
 
-    <!-- Right-hand content: the only block that scrolls -->
-    <div class="ca-app-settings__content" role="tabpanel" aria-label={t().appSettings.content}>
+    <!-- Right-hand content: with `scroll="self"`, the block that scrolls (keyboard too, while it overflows) -->
+    <div class="ca-app-settings__content" role="tabpanel" aria-label={t().appSettings.content} {@attach scroller === 'self' ? scrollFocusable() : undefined}>
       {#if aside}
         <AsideSplit {aside} asideLabel={asideLabel ?? t().appSettings.aside} {asideWidth} {asideKind} {stickyOffset} {contentReady} asideClass="ca-app-settings__aside">
           {@render children?.(activeTab)}

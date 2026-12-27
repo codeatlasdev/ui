@@ -4,7 +4,7 @@
  *
  * | Detector | What it does to the page |
  * |---|---|
- * | `unreachable-content` | reads only: text or a control past a box that hides its overflow and that no gesture scrolls (#1872) |
+ * | `unreachable-content` | reads only: text or a control past a box that hides its overflow and that no gesture scrolls (#1872); `codeatlas-ui audit` runs it by default |
  * | `painted-over` | adds a probe stylesheet and removes it: the labels of a fixed bar under an opaque `pointer-events: none` box (#1846), and text or controls in the flow drawn over each other (#2803); `codeatlas-ui audit` runs it by default |
  * | `focus-return` | presses Enter and Escape on each popup trigger and closes what Escape left open (#1850) |
  * | `scroll-jank` | scrolls each tall box and puts it back; it times frames, so it depends on the machine (#1849) |

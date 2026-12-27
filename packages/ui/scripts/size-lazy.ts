@@ -24,6 +24,7 @@ const LAZY: [name: string, file: string, pattern: string][] = [
 	["lazy: page after a keyboard", "actions/page-return.js", "*/page-return.js"],
 	["lazy: iOS pane", "actions/ios-pane.js", "*/ios-pane.js"],
 	["lazy: iOS keyboard", "actions/ios-keyboard.js", "*/ios-keyboard.js"],
+	["lazy: settings cut warning", "components/AppSettings/cut-warn.js", "*/cut-warn.js"],
 	["lazy: crash page", "components/CrashBoundary/CrashPage.svelte", "*/CrashPage.svelte"],
 ];
 

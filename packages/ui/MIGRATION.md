@@ -604,6 +604,14 @@ Phone-first defaults: tabs fade their hidden edge, segmented controls never cut 
 - **migrate**: no
 - **Why / notes**: A `Sparkline` fills its own height; it kept room for axis labels it never shows (#2803).
 
+### `v5-appsettings-scroll`
+
+- **Before** (behavior): <AppSettings embedded>
+- **After**: add scroll="self" when the host does not scroll (a fixed-height column, a desktop window)
+- **Since**: 5.4.0
+- **migrate**: no
+- **Why / notes**: `AppSettings` says who scrolls (`scroll`); `audit` now runs `unreachable-content` by default (#3079).
+
 ## 4.0.0
 
 Main landmark in AppShellLayout, one selectable opt-out class.
