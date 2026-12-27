@@ -1,4 +1,5 @@
 <script lang="ts">
+  import '../components/layer-text.css';
   /**
    * PrintViewer: a full-screen preview of a document, with an options panel and a Print button. Printing (the
    * button, Mod+Enter or the browser's own command) writes only the document, not the app behind it.

@@ -5,6 +5,7 @@
  */
 
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@import "../layer-text.css";
 @layer ca.components {
     /* A page sized title inside a pane reads like a landing page (#2614): a plain `h1` there is at most 24px and the
        levels below follow. A `Heading` with a `size`, and the display sizes, stay. */
@@ -35,17 +36,6 @@
     border: 0;
     max-width: none;
     max-height: none;
-    /* A native <dialog> stays where it is declared, so it would inherit typography from its
-       parent (a prose article, a table cell, an uppercase label). Overlays always start from
-       the base text roles, like the portaled panels before them. */
-    color: var(--ca-text-primary);
-    font: var(--ca-font-size-body1) / var(--ca-line-height-body) var(--ca-font-sans);
-    font-weight: var(--ca-font-weight-regular);
-    letter-spacing: normal;
-    text-transform: none;
-    text-align: start;
-    white-space: normal;
-    overflow-wrap: normal;
     /* iOS: touches on the scrim (or the dialog box itself) must not scroll/rubber-band the page
        behind. Scrollable regions inside opt back in with `touch-action: auto`. */
     touch-action: none;
@@ -155,7 +145,6 @@
     animation: ca-dialog-out var(--ca-enter-fast) var(--ca-ease-standard) both;
   }
 
-  /* ── Header ─────────────────────────────────────────────────── */
   .ca-dialog__header {
     display: flex;
     align-items: center;

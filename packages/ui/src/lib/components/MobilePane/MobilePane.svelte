@@ -1,4 +1,5 @@
 <script lang="ts">
+  import '../layer-text.css';
   import type { HTMLDialogAttributes } from 'svelte/elements';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { mobilePane } from '../../i18n/groups/mobilePane.js';
@@ -116,7 +117,6 @@
       max-width: none;
       max-height: none;
       height: var(--ca-app-h);
-      color: inherit;
       background: var(--ca-surface-base);
       /* Goes on under the keyboard, which is translucent on iOS: the page behind never shows there (#2868). */
       box-shadow: 0 calc(var(--ca-viewport-gap, 0px) / 2) 0 0 var(--ca-surface-base), 0 var(--ca-viewport-gap, 0px) 0 0 var(--ca-surface-base);

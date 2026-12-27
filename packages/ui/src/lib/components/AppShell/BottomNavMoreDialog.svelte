@@ -36,7 +36,7 @@
   <div class="ca-bottom-nav__dialog-head">
     <h2 id={titleId} class="ca-bottom-nav__dialog-title">{t().appShell.more}</h2>
     <button type="button" class="ca-bottom-nav__dialog-close" aria-label={t().appShell.closeMore} onclick={onclose}>
-      <X size={18} aria-hidden="true" />
+      <X size={18} />
     </button>
   </div>
   <ul class="ca-bottom-nav__more" role="list">

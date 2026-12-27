@@ -16,6 +16,7 @@
 </script>
 
 <script lang="ts">
+  import '../layer-text.css';
   import { linkUrl } from "../../utils/safe-url.js";
   import { chain } from '../../utils/chain.js';
 	import type { HTMLDialogAttributes } from 'svelte/elements';
@@ -241,12 +242,6 @@
   		background: color-mix(in oklab, var(--ca-lightbox-bg) 88%, transparent);
   		/* The ring on the dark stage is white, whatever the theme. */
   		--ca-edge-focus: var(--ca-lightbox-fg);
-  		/* Native <dialog> inherits from where it is declared: start from the base text roles. */
-  		color: var(--ca-text-primary);
-  		font: var(--ca-font-size-body1) / var(--ca-line-height-body) var(--ca-font-sans);
-  		letter-spacing: normal;
-  		text-transform: none;
-  		text-align: start;
   		display: flex;
   		align-items: center;
   		justify-content: center;
