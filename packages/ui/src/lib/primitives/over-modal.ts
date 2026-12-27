@@ -1,16 +1,16 @@
 import { topModal } from "./layer.js";
 
 /**
- * Keeps an element of the page usable while a modal is open (#2680). `showModal()` paints over everything outside the
- * dialog and makes it inert, whatever its z-index: a toast raised from a dialog was under the scrim and its Undo could
- * not be pressed. The element moves into the topmost modal, in the top layer (`popover="manual"`), and goes back to
- * where its owner declared it when the last one closes. It is not a layer of the stack: it takes no Escape, and a press
- * on it is a press inside the dialog, so it closes nothing.
- *
- * Its CSS has to undo what the browser gives a `[popover]` (`inset`, border, padding, background).
+ * Keeps a notice host of the page usable while a modal is open (#2680, #3078): `{@attach overModal}` on the element
+ * that draws `toast.items`, or any card that must stay pressable. `showModal()` paints over everything outside the
+ * dialog and makes it inert, whatever its z-index. The element moves into the topmost kit modal, in the top layer
+ * (`popover="manual"`), and goes back where its owner declared it when the last one closes. It takes no Escape, and a
+ * press on it is a press inside the dialog, so it closes nothing. The element positions itself (`position: fixed`)
+ * and undoes the box the browser gives a `[popover]`: `inset`, margin, border, padding, background.
  */
 export function overModal(node: HTMLElement): () => void {
 	let home: Comment | undefined;
+	node.dataset.caOver = "";
 	const goHome = () => {
 		if (!home) return;
 		node.removeAttribute("popover");
@@ -22,12 +22,13 @@ export function overModal(node: HTMLElement): () => void {
 		if (!modal) return goHome();
 		if (modal.contains(node)) return;
 		if (!home) {
-			home = document.createComment("ca-over-modal");
+			home = document.createComment("over");
 			node.before(home);
 		}
 		modal.append(node);
 		node.popover = "manual";
-		if (node.isConnected && !node.matches(":popover-open")) node.showPopover();
+		// A DOM with no popover API (happy-dom) has no top layer to enter (#2952).
+		if (node.isConnected && !node.matches(":popover-open")) node.showPopover?.();
 	};
 	sync();
 	document.addEventListener("layerchange", sync);

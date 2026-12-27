@@ -164,7 +164,7 @@ Each toast is shown once. One that names no Toaster, or one that is not mounted,
   { name: "id", type: "string", description: "In `ToastOptions`: replaces the toast with this id in place (text, variant, timer, count 1), or creates it with this id. Returned by every call." },
   { name: "ToastItem.count", type: "number", description: "How many identical calls the toast stands for; the Toaster shows `×N` when above 1." },
   { name: "toast.remove(id)", type: "(id: string) => void", description: "Dismisses a toast by id." },
-  { name: "toast.items", type: "ToastItem[]", description: "Reactive list of the visible toasts." },
+  { name: "toast.items", type: "ToastItem[]", description: "Reactive list of the visible toasts. A host that draws it takes `{@attach overModal}`." },
   { name: "duration", type: "number", default: "4000", description: "Auto-dismiss delay in ms. 0 keeps the toast until dismissed." },
   { name: "<Toaster inline />", type: "boolean", description: "Stacks inside the nearest positioned ancestor (position: absolute) instead of the viewport, so it takes the tokens of a data-preset island. Default false." },
   { name: "toast.promise(promise, opts)", type: "<T>(promise: Promise<T>, opts: ToastPromiseOptions<T>) => Promise<T>", description: "Persistent loading toast with a spinner, replaced in place by `success` or `error`. Returns the same promise." },
@@ -180,6 +180,27 @@ Each toast is shown once. One that names no Toaster, or one that is not mounted,
   { name: "<Toaster max />", type: "number", default: "3", description: "Most toasts on screen at once, for as long as the Toaster is mounted." },
   { name: "ToastVariant", type: "'default' | 'success' | 'error' | 'warning' | 'info'", description: "Accepted variants." },
 ]} />
+
+## A host of your own
+
+An app that draws the queue itself (its own corner, shared with other cards) puts `overModal` on the host. A dialog paints over everything outside it, so without it the toast is dimmed and cannot be pressed. While a kit modal is open the element moves into the topmost one, then goes back. In development, `[ca-ui]` warns when a toast waits under a modal with no host above it, and `codeatlas-ui audit` reports it (`painted-over`).
+
+```svelte
+<script lang="ts">
+  import { toast } from "@codeatlasdev/ui";
+  import { overModal } from "@codeatlasdev/ui/actions";
+</script>
+
+<ul class="notices" {@attach overModal}>
+  {#each toast.items as item (item.id)}<li role="status">{item.message}</li>{/each}
+</ul>
+
+<style>
+  /* The host positions itself, and undoes the box the browser gives a popover. */
+  .notices { position: fixed; inset: auto; inset-inline-end: var(--ca-space-6); inset-block-end: var(--ca-space-6);
+    margin: 0; border: 0; padding: 0; background: none; overflow: visible; }
+</style>
+```
 
 ## Above the bottom navigation
 

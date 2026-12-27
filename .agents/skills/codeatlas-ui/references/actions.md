@@ -22,6 +22,7 @@ Every export:
 | `spatialNav` | `{@attach spatialNav({ onback, autofocus })}` on a TV or kiosk screen: arrows move focus to the nearest item that side, Enter activates a focusable non-button, Escape or the TV Back key calls `onback`; pair with `data-ca-scale="tv"` (`styles/tv.css`) |
 | `scannerInput` | `{@attach scannerInput({ onScan })}` for a barcode reader in keyboard-wedge mode: a fast burst ended by Enter or Tab is one scan; slow typing and focused text fields never count |
 | `pressable` | `{@attach pressable()}` on a tappable non-Button: shrinks while pressed on touch (`--ca-press-scale`, default 0.97), never with a mouse or reduced motion |
+| `overModal` | `{@attach overModal}` on a notice host of your own (the element drawing `toast.items`): while a kit modal is open it sits above it and stays pressable; the host positions itself and undoes the `[popover]` box |
 | `scrollFocusable` | `{@attach scrollFocusable()}` on a scroll container: tab stop only while it overflows |
 | `attachable` | `attachable((node, options) => ({ destroy }))` gives an action of your own both spellings |
 | `createWarmOnIdle` | `createWarmOnIdle(preload)` builds `{@attach warmOnIdle()}` for any router (SvelteKit: import `warmOnIdle` from `/kit`): loads likely next routes when the browser is idle, never during a touch or with Save-Data |
