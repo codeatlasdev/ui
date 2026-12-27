@@ -34,7 +34,17 @@ function checkControl(node: Node, above: Node[], component: CatalogComponent, re
 	);
 }
 
-function checkIconChild(node: Node, icons: ReadonlySet<string>, report: Report) {
+/** The snippet for an icon before the label and, when there is one, after it (#3077). */
+const ICON_SLOTS: Record<string, { before: string; after?: string }> = {
+	Button: { before: "leading", after: "trailing" },
+	TabsTrigger: { before: "icon" },
+	DropdownMenuItem: { before: "icon" },
+	DropdownMenuSubTrigger: { before: "icon" },
+};
+
+function checkIconChild(node: Node, name: string, icons: ReadonlySet<string>, report: Report) {
+	const slots = ICON_SLOTS[name];
+	if (!slots) return;
 	const nodes = (node.fragment.nodes as Node[]).filter(
 		(c) => c.type !== "Comment" && c.type !== "SnippetBlock" && (c.type !== "Text" || isText(c))
 	);
@@ -45,11 +55,11 @@ function checkIconChild(node: Node, icons: ReadonlySet<string>, report: Report) 
 	);
 	const text = nodes.findIndex((c) => c.type === "Text" || c.type === "ExpressionTag");
 	if (icon < 0 || text < 0) return;
-	const slot = icon < text ? "leading" : "trailing";
+	const slot = icon < text ? slots.before : (slots.after ?? slots.before);
 	report(
 		"icon-child",
 		nodes[icon].start,
-		"`<Button>` has an icon as a child",
+		`\`<${name}>\` has an icon as a child`,
 		`Move it to \`{#snippet ${slot}()}<${nodes[icon].name} />{/snippet}\`.`
 	);
 }
@@ -91,6 +101,6 @@ export function checkAuthoredMarkup(
 		const component = componentOf(node);
 		if (!component) return;
 		checkControl(node, above, component, report);
-		if (component.name === "Button") checkIconChild(node, icons, report);
+		checkIconChild(node, component.name, icons, report);
 	});
 }

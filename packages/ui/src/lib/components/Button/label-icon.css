@@ -1,0 +1,18 @@
+/* An icon written inside a control's label (`<Button><Icon /> Back</Button>`) gets the geometry of the `leading`
+   slot (#3077): centred on the text, with the control's own gap. A label with no icon stays ordinary inline text. */
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+    :is(.ca-btn__label, .ca-tabs-trigger__label, .ca-badge__label, .ca-dropdown-item__label, .ca-navmenu__label):has(> svg) {
+      display: inline-flex;
+      align-items: center;
+      gap: inherit;
+      /* The optical trim of a text label does not reach the text of a flex row: its padding would only grow it. */
+      text-box: normal;
+      padding-block: 0;
+    }
+    /* The link's title sits in a column whose gap is the one between title and description. */
+    .ca-navmenu__label:has(> svg) { gap: var(--ca-space-2); }
+    :is(.ca-btn__label, .ca-tabs-trigger__label, .ca-badge__label, .ca-dropdown-item__label, .ca-navmenu__label) > svg {
+      flex: none;
+    }
+}

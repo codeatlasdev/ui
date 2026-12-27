@@ -31,7 +31,7 @@ Also accepts: `Shared & Pick<HTMLAnchorAttributes, AnchorOnly> & Partial<Record<
 
 Forwards other attributes to `<a>` or `<button>`.
 
-Parts: `ca-btn` `ca-btn--between` `ca-btn--brand` `ca-btn--danger` `ca-btn--destructive` `ca-btn--filled` `ca-btn--full-width` `ca-btn--ghost` `ca-btn--glass` `ca-btn--lg` `ca-btn--loading` `ca-btn--md` `ca-btn--neutral` `ca-btn--outlined` `ca-btn--sm` `ca-btn--start` `ca-btn__leading` `ca-btn__trailing` `ca-btn__trailing--hint`
+Parts: `ca-btn` `ca-btn--between` `ca-btn--brand` `ca-btn--danger` `ca-btn--destructive` `ca-btn--filled` `ca-btn--full-width` `ca-btn--ghost` `ca-btn--glass` `ca-btn--lg` `ca-btn--loading` `ca-btn--md` `ca-btn--neutral` `ca-btn--outlined` `ca-btn--sm` `ca-btn--start` `ca-btn__label` `ca-btn__leading` `ca-btn__trailing` `ca-btn__trailing--hint`
 
 Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
 

@@ -427,7 +427,7 @@ const fullName = $derived(`${first} ${last}`);
 | `formatter-locale` | Values are written in the app's language | Write it with `useFormat()`. |
 | `svelte-ignore` | A `svelte-ignore` lists warning codes only | Put the reason in its own comment above or beside the `svelte-ignore`. |
 | `unnamed-control` | A form control says what it is | Pass `label` (with `hideLabel` when it must not show), or bind a `Label` to its `id`. |
-| `icon-child` | An icon of a button is a snippet, not a child | Move the icon to `{#snippet leading()}` (or `trailing`). |
+| `icon-child` | A control takes its icon in a snippet, centred | Use `{#snippet leading()}`, `trailing` or `icon`. |
 | `unsafe-key` | A list is not keyed by a text that can repeat | Key by the id of the row, or by the index: `{#each rows as row, i (i)}`. |
 | `hand-format` | Money, numbers and dates go through the library formatters | Use `formatCurrency`, `formatNumber`, `formatDate` or `formatDateInZone` from `@codeatlasdev/ui` (or `useFormat()`). |
 | `fetch-in-effect` | Data is not loaded by hand in an effect | Use `createResource` from `@codeatlasdev/ui/resource` and render it with `<Boundary resource={r}>`. |

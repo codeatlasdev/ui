@@ -1,6 +1,7 @@
 <script lang="ts">
   import { safeColor } from '../../utils/safe-color.js';
   import './badge.css';
+  import '../Button/label-icon.css';
   import { devContrast } from '../../utils/dev-contrast.js';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { badge } from '../../i18n/groups/badge.js';

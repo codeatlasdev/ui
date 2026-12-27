@@ -1,12 +1,14 @@
 // What one audit visit runs on the page (split from engine.ts): every detector of `detect` but the tap pass (its own
 // step), the detectors of `detectPage` but reflow (a visit of its own) and `part-override` without `parts.json`, and
 // `painted-over` and the other opt-in detectors `--detectors` names (#2122, #2126). The craft detectors and the two measures of emptiness all run.
+import { getRule as anyRule } from "../../lib/rules/all.ts";
 import { explain, findingFrom, getRule, type Rule } from "../../lib/rules/index.ts";
 import { measureEmptiness } from "../../lib/testing/alive.ts";
 import type { RuntimeObserver } from "../../lib/testing/audit-runtime.ts";
 import { DETECTORS, detect, type Finding } from "../../lib/testing/detectors.ts";
 import { CRAFT_DETECTORS } from "../../lib/testing/detectors/craft-defaults.ts";
 import { detectCraft } from "../../lib/testing/detectors/craft.ts";
+import { iconOffCenterInPage } from "../../lib/testing/detectors/icon-off-center.ts";
 import { detectOptIn, type OptInDetectorName } from "../../lib/testing/detectors/opt-in.ts";
 import { detectPage, PAGE_DETECTORS, type PageLike } from "../../lib/testing/detectors/page.ts";
 import { stylesheetInPage } from "../../lib/testing/detectors/stylesheet.ts";
@@ -55,6 +57,8 @@ async function judgePage(
 		...(await detectOptIn(page, {
 			only: ["painted-over", ...(o.detectors ?? []).filter(isPageDetector)],
 		})),
+		// After `detect`, which installs the selector it names a control with (#3077).
+		...((await page.evaluate(iconOffCenterInPage)) as Finding[]),
 	];
 	const unmeasured = Number(await page.evaluate(unmeasuredInPage));
 	if (unmeasured > 0) notes.push(unmeasuredNote(unmeasured));
@@ -85,8 +89,13 @@ export async function judgeVisit(
 	];
 }
 
-/** A finding with its rule. `global-stylesheet` is no measured rule: only the audit reports it, so no browser bundle carries its text. */
+/**
+ * A finding with its rule. `global-stylesheet` and `icon-off-center` (the measured side of `icon-child`, #3077) are
+ * reported by the audit alone, so no browser bundle carries their text.
+ */
 export const explained = (d: Finding) =>
 	d.detector === "global-stylesheet"
 		? findingFrom(getRule(d.detector) as Rule, d.message, { selector: d.selector })
-		: explain(d);
+		: d.detector === "icon-off-center"
+			? findingFrom(anyRule("icon-child") as Rule, d.message, { selector: d.selector })
+			: explain(d);
