@@ -1,7 +1,8 @@
-// One visit of one route at one width and scheme: render, screenshots, detectors (split from engine.ts).
 import { join } from "node:path";
 import { observeRuntime } from "../../lib/testing/audit-runtime.ts";
 import { observeShifts } from "../../lib/testing/detectors.ts";
+// One visit of one route at one width and scheme: render, screenshots, detectors (split from engine.ts).
+import { observeModalBirths } from "../../lib/testing/detectors/notice-under-modal.ts";
 import { holdScheme } from "../../lib/testing/scheme.ts";
 import { type AuditBrowser, type AuditState, firstLine } from "./browser.ts";
 import { closedInPage } from "./closed.ts";
@@ -65,6 +66,7 @@ export async function visit(
 		const runtime = v.reflowOnly ? null : observeRuntime(page, { origin, allow: o.runtimeAllow });
 		const repeats = runtime && observeRepeats(page, { origin, allow: o.runtimeAllow });
 		await page.addInitScript(observeShifts);
+		await page.addInitScript(observeModalBirths);
 		const flashes = v.scheme === "dark" && o.detectors?.includes("scheme-flash");
 		if (flashes) await page.addInitScript(observeScheme);
 		await page.addInitScript(holdScheme[v.scheme]);

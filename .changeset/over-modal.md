@@ -1,5 +1,5 @@
 ---
-"@codeatlasdev/ui": minor
+"@codeatlasdev/ui": patch
 ---
 
-`overModal` is public (`@codeatlasdev/ui/actions`): an app that draws `toast.items` itself attaches it to its host, which then stays above open dialogs (#3078). Development builds warn when a toast waits under a modal with no host above it, and `codeatlas-ui audit` reports a live region left under a dialog (`painted-over`). `Toaster` no longer throws in a DOM with no popover API when a dialog opens (#2952).
+Development builds warn about a toast raised while a modal is open with no `Toaster` to show it, and `codeatlas-ui audit` reports a live region left under a dialog that opened before it (`painted-over`, #3078). A notice that was there first stays below, as it should. `Toaster` no longer throws in a DOM with no popover API when a dialog opens (#2952).

@@ -14,7 +14,6 @@ export { heartbeat } from "./heartbeat.js";
 export { keyboardAware } from "./keyboard-aware.js";
 export type { LongpressDetail, LongpressOptions } from "./longpress.js";
 export { longpress } from "./longpress.js";
-export { overModal } from "../primitives/over-modal.js";
 export { pressable } from "./pressable.js";
 export type { ScannerInputOptions } from "./scanner-input.js";
 export { scannerInput } from "./scanner-input.js";

@@ -15,7 +15,7 @@ Everything that is not a component: functions, stores, constants and types, one 
 | [root-i18n](./exports/root-i18n.md) | `@codeatlasdev/ui` | `getLocales` `getMessages` `locale` `registerLocale` `setLocale` `useFormat` `useLocale` `useT` | 5 |
 | [root-types](./exports/root-types.md) | `@codeatlasdev/ui` |  | 5 |
 | [root-integrations](./exports/root-integrations.md) | `@codeatlasdev/ui` |  | 2 |
-| [actions](./exports/actions.md) | `@codeatlasdev/ui/actions` | `attachable` `autofocus` `clickOutside` `clipboard` `createWarmOnIdle` `dropfiles` `edgeSwipeBack` `focusTextField` `focusTrap` `heartbeat` `keyboardAware` `longpress` `overModal` `pressable` `primeKeyboard` `scannerInput` `scrollFocusable` `spatialNav` `swipeAction` `undoable` | 14 |
+| [actions](./exports/actions.md) | `@codeatlasdev/ui/actions` | `attachable` `autofocus` `clickOutside` `clipboard` `createWarmOnIdle` `dropfiles` `edgeSwipeBack` `focusTextField` `focusTrap` `heartbeat` `keyboardAware` `longpress` `pressable` `primeKeyboard` `scannerInput` `scrollFocusable` `spatialNav` `swipeAction` `undoable` | 14 |
 | [agent](./exports/agent.md) | `@codeatlasdev/ui/agent` | `defineAgentTool` `getModelContext` `registerAgentTools` | 5 |
 | [analytics](./exports/analytics.md) | `@codeatlasdev/ui/analytics` | `consentBootstrap` `consentSignals` `createAnalytics` `createConsent` `dataLayerTransport` `findPii` | 12 |
 | [astro](./exports/astro.md) | `@codeatlasdev/ui/astro` | `astroHead` `caAeo` `caUI` `DESIGN_STYLES` `designStyle` `firstPaintGuardHead` `mergeTheme` `scrollRestoreHead` | 8 |

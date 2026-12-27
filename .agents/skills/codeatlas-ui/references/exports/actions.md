@@ -184,16 +184,6 @@ Example:
 <div {@attach longpress({ onlongpress: (e) => open(e.detail) })}>
 ```
 
-## overModal
-
-`import { overModal } from "@codeatlasdev/ui/actions"`
-
-Keeps a notice host of the page usable while a modal is open (#2680, #3078): `{@attach overModal}` on the element that draws `toast.items`, or any card that must stay pressable. `showModal()` paints over everything outside the dialog and makes it inert, whatever its z-index. The element moves into the topmost kit modal, in the top layer (`popover="manual"`), and goes back where its owner declared it when the last one closes. It takes no Escape, and a press on it is a press inside the dialog, so it closes nothing. The element positions itself (`position: fixed`) and undoes the box the browser gives a `[popover]`: `inset`, margin, border, padding, background.
-
-```ts
-function overModal(node: HTMLElement): () => void
-```
-
 ## pressable
 
 `import { pressable } from "@codeatlasdev/ui/actions"`
