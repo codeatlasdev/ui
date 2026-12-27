@@ -145,7 +145,6 @@
     animation: ca-dialog-out var(--ca-enter-fast) var(--ca-ease-standard) both;
   }
 
-  /* ── Header ─────────────────────────────────────────────────── */
   .ca-dialog__header {
     display: flex;
     align-items: center;
