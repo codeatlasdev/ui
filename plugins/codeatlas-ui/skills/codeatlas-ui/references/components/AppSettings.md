@@ -26,7 +26,7 @@ AppSettings: settings/preferences page layout.
 | `backLabel?` | `string` |  | Accessible name of the back link. Default: 'Back' (localized). |
 | `onback?` | `(e: MouseEvent) => void` |  | Runs when the back link is clicked, before it navigates. Call `e.preventDefault()` to take over. |
 | `embedded?` | `boolean` | `false` | Inside a page that already has its own gutter and header (a `PageShell`): no header of its own and no horizontal or top page padding, so the content aligns with the shell's. |
-| `scroll?` | `'page' \| 'self'` |  | Who scrolls. `'self'`: the settings keep the height of their host, the nav stays and the content scrolls (the host gives a height: a fixed-height column, a desktop window). `'page'`: the host page scrolls. Default: `'page'` when `embedded`, else `'self'`. |
+| `scroll?` | `'page' \| 'self'` |  | Who scrolls: `self`, the content, in a host with a height; `page` (default when `embedded`), the host. |
 | `class?` | `string` | `''` |  |
 
 Snippets: `aside`: Companion column (preview, help, status, in-page index). Beside the content (sticky) once the page body is wide enough, after the content below that. Rendered as `<aside>`.; `actions`: Top-right slot: save / cancel buttons; `children` (`Snippet<[string]>`): Receives the active tab value as its first argument

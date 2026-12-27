@@ -27,9 +27,7 @@
    * └────────────┴─────────────────────────────────────────────────┘
    *
    * Behavior:
-   * - Who scrolls is `scroll`: `self` (default) is the content pane under a fixed header and nav; `page`
-   *   (default when `embedded`) leaves it to the host page. A desktop window is a fixed-height column that
-   *   does not scroll: there, `embedded scroll="self"`.
+   * - `scroll` says who scrolls; in a fixed-height column (a desktop window), `embedded scroll="self"`.
    * - The right-hand content takes ALL the available width, with no max-width on the container.
    *   FormSection, not AppSettings, controls the maximum width of fields.
    *
@@ -94,11 +92,7 @@
      * own and no horizontal or top page padding, so the content aligns with the shell's.
      */
     embedded?:     boolean;
-    /**
-     * Who scrolls. `'self'`: the settings keep the height of their host, the nav stays and the content scrolls
-     * (the host gives a height: a fixed-height column, a desktop window). `'page'`: the host page scrolls.
-     * Default: `'page'` when `embedded`, else `'self'`.
-     */
+    /** Who scrolls: `self`, the content, in a host with a height; `page` (default when `embedded`), the host. */
     scroll?:       'page' | 'self';
     class?:        string;
     /** Receives the active tab value as its first argument */
