@@ -1,4 +1,5 @@
 <script lang="ts">
+  import '../layer-text.css';
   // Opt-in: pass `railOverflow={RailMore}` to AppShellLayout. A rail too short for every module keeps the
   // ones that fit and lists the rest here, in a menu beside the "More" button. Shells that do not import
   // it keep the measuring and the menu out of their bundle.

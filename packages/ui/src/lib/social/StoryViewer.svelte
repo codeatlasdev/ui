@@ -21,6 +21,7 @@
 </script>
 
 <script lang="ts">
+  import '../components/layer-text.css';
   import { chain } from '../utils/chain.js';
   import type { HTMLDialogAttributes } from 'svelte/elements';
   import { untrack, type Snippet } from 'svelte';

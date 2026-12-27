@@ -1,4 +1,5 @@
 <script lang="ts">
+  import '../layer-text.css';
   // Opt-in: with `navigation="top"` on AppShellLayout, put this in its `header`. A horizontal bar of module links
   // in place of the rail and panel (brand at the start, `actions` at the end). Modules that do not fit go to a trailing "More"
   // menu; the current one never does. Below the shell's mobile breakpoint the shell shows the mobile header

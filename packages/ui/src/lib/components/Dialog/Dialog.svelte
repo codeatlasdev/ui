@@ -4,6 +4,7 @@
   import type { Snippet } from 'svelte';
   import type { HTMLDialogAttributes } from 'svelte/elements';
   import { X } from '@lucide/svelte';
+  import '../layer-text.css';
   import './dialog.css';
   import './actions.css';
   import { devWarn } from '../../utils/dev-warn.js';

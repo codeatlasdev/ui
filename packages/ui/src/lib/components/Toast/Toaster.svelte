@@ -1,4 +1,5 @@
 <script lang="ts">
+  import '../layer-text.css';
   import { useMessages } from '../../i18n/state.svelte.js';
   import { toast as toastMessages } from '../../i18n/groups/toast.js';
   import { toast, type ToastHost, type ToastPosition } from '../../stores/toast.svelte.js';
@@ -79,7 +80,6 @@
       padding: 0;
       border: 0;
       background: none;
-      color: inherit;
       overflow: visible;
       z-index: var(--ca-z-snackbar);
       display: flex;

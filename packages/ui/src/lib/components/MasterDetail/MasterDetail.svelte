@@ -1,4 +1,5 @@
 <script lang="ts">
+  import '../layer-text.css';
   import type { HTMLAttributes } from 'svelte/elements';
   import { ArrowLeft, X } from '@lucide/svelte';
   import { untrack, type Snippet } from 'svelte';

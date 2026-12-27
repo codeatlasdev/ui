@@ -1,0 +1,30 @@
+/*
+ * The one text reset of every layer (#3084). A layer stays where it is declared in the DOM (top layer, no portal),
+ * so it inherits the text style of whoever opens it: a popover in a `nowrap` header ran across the window. Every
+ * inherited property that changes how text is laid out or whether it can be used starts again here; `direction` is
+ * the page's. Zero specificity, so what a layer sets on purpose (a tooltip's size, a menu's cursor) wins.
+ * Every component that draws a layer root imports it.
+ */
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+  :where(.ca-floating, .ca-toaster, dialog[class*="ca-"], [popover][class*="ca-"]) {
+    color: var(--ca-text-primary);
+    font: var(--ca-font-weight-regular) var(--ca-font-size-body1) / var(--ca-line-height-body) var(--ca-font-sans);
+    letter-spacing: 0;
+    word-spacing: 0;
+    text-transform: none;
+    text-align: start;
+    text-indent: 0;
+    text-shadow: none;
+    text-wrap: wrap;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: normal;
+    list-style: initial;
+    cursor: auto;
+    pointer-events: auto;
+    user-select: auto;
+    -webkit-user-select: auto;
+    visibility: visible;
+  }
+}

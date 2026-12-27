@@ -13,7 +13,6 @@
     margin: 0;
     max-width: calc(100vw - 2 * var(--ca-space-2));
     border: 0;
-    color: inherit;
     overflow: visible;
   }
   /* `position-area` keeps a layer on screen but flush with the edge of a phone: the room the floating-ui path keeps,

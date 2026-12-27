@@ -54,6 +54,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { createPresence, openLayer } from '../../primitives/index.js';
+  import '../layer-text.css';
   import './floating-layer.css';
 
   let {

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import '../layer-text.css';
   import { X } from '@lucide/svelte';
   import { innerWidth, innerHeight } from 'svelte/reactivity/window';
   import type { Snippet } from 'svelte';

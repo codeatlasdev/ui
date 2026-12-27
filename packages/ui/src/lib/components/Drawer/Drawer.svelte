@@ -12,6 +12,7 @@
   import './drawer-phone.css';
   import DrawerResizeHandle from './DrawerResizeHandle.svelte';
   import { X } from '@lucide/svelte';
+  import '../layer-text.css';
   import '../Dialog/dialog.css';
   const t = useMessages(drawer);
 

@@ -3,6 +3,8 @@
  * drag to close. Public `ca-bottom-nav__dialog*` and `ca-bottom-nav__more*` classes.
  */
 @layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+/* Imported here, not by the script: this chunk has no byte to spare. */
+@import "../layer-text.css";
 @layer ca.components {
   dialog.ca-bottom-nav__dialog {
     --ca-bottom-nav-more-min: 5rem;

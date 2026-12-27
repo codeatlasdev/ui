@@ -10,6 +10,7 @@
   import TextField from '../TextField/TextField.svelte';
   import { createTriggerProps } from '../Popover/trigger.js';
   import type { ButtonExtras } from './button-extras.js';
+  import '../layer-text.css';
   import '../Dialog/dialog.css';
   import '../Dialog/actions.css';
   const t = useMessages(alertDialog);
