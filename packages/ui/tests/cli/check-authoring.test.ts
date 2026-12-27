@@ -48,6 +48,15 @@ describe.skipIf(!catalog)("icon-child (#2543)", () => {
 		expect(b.fix).toContain("trailing()");
 	});
 
+	// #3077: every control with an icon slot.
+	it.each(["TabsTrigger", "DropdownMenuItem", "DropdownMenuSubTrigger"])(
+		"names the `icon` snippet for %s",
+		(name) => {
+			const src = `${script(UI(name))}\n<script module>import { Plus } from "@lucide/svelte";</script>\n<${name} value="a"><Plus /> New</${name}>`;
+			expect(found(src, "icon-child")[0]?.fix).toContain("{#snippet icon()}");
+		}
+	);
+
 	it("leaves an icon-only button and the snippet form", () => {
 		const src = `${imports}<Button aria-label="x"><Plus /></Button>\n<Button>{#snippet leading()}<Plus />{/snippet}New</Button>`;
 		expect(count(src, "icon-child")).toBe(0);

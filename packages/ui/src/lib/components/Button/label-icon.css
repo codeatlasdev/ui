@@ -1,0 +1,35 @@
+/* An icon written inside a control's label (`<Button><Icon /> Back</Button>`) gets the geometry of the `leading`
+   slot (#3077), with the control's own gap: bare (`svg`, `img`) or in a wrapper of its own. A label with no icon
+   stays ordinary inline text. */
+@layer ca.reset, ca.tokens, ca.themes, ca.base, ca.materials, ca.utilities, ca.components;
+@layer ca.components {
+    :is(.ca-btn__label, .ca-tabs-trigger__label, .ca-badge__label, .ca-dropdown-item__label, .ca-navmenu__label):is(:has(> :is(svg, img)), :has(> :is(span, i, div) > :is(svg, img):only-child)) {
+      display: inline-flex;
+      align-items: center;
+      gap: inherit;
+    }
+    /* The link's title sits in a column whose gap is the one between title and description. */
+    .ca-navmenu__label:is(:has(> :is(svg, img)), :has(> :is(span, i, div) > :is(svg, img):only-child)) { gap: var(--ca-space-2); }
+    :is(.ca-btn__label, .ca-tabs-trigger__label, .ca-badge__label, .ca-dropdown-item__label, .ca-navmenu__label) > :is(svg, img, :is(span, i, div):has(> :is(svg, img):only-child)) {
+      display: flex;
+      flex: none;
+    }
+    /* These labels trim their text to the capitals, which a flex row cannot do for a bare text run. So the row sits on
+       the baseline and the icon is centred on the capitals, where the slot's icon is. */
+    :is(.ca-btn__label, .ca-tabs-trigger__label, .ca-badge__label):is(:has(> :is(svg, img)), :has(> :is(span, i, div) > :is(svg, img):only-child)) {
+      align-items: baseline;
+      text-box: normal;
+      padding-block: 0;
+    }
+    :is(.ca-btn__label, .ca-tabs-trigger__label, .ca-badge__label) > :is(svg, img, :is(span, i, div):has(> :is(svg, img):only-child)) {
+      margin-block-start: -1em;
+      translate: 0 calc(50% - 0.5cap);
+    }
+    /* Chromium snaps a baseline to whole pixels and sets the pair up to 1px above the slot's; a quarter of a pixel down keeps
+       it within 0.5px at sm, md and lg. WebKit does not snap. */
+    @supports (-webkit-app-region: drag) {
+      :is(.ca-btn__label, .ca-tabs-trigger__label, .ca-badge__label):is(:has(> :is(svg, img)), :has(> :is(span, i, div) > :is(svg, img):only-child)) {
+        translate: 0 var(--ca-label-icon-snap, 0.28px);
+      }
+    }
+}

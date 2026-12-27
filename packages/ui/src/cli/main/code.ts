@@ -68,6 +68,7 @@ const check: Command = (a, { dist }) => {
 			changed: a.has("changed"),
 			types: a.has("types"),
 			strict: a.has("strict"),
+			fix: a.has("fix"),
 			format: a.has("json") ? "json" : a.flag("format"),
 			emit: a.flag("emit"),
 			baseline: a.has("baseline"),

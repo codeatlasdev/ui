@@ -22,7 +22,7 @@ export function reporter(file: string, src: string, off: readonly string[] = [])
 	};
 	const lines = src.split("\n");
 	const out: CheckFinding[] = [];
-	const report: Report = (rule, offset, measured, fix, later) => {
+	const report: Report = (rule, offset, measured, fix, later, edit) => {
 		const r = getRule(rule) ?? (rule === DEPRECATED.id ? DEPRECATED : undefined);
 		if (!r || off.includes(rule)) return;
 		const source = where(offset);
@@ -30,7 +30,12 @@ export function reporter(file: string, src: string, off: readonly string[] = [])
 			[lines[source.line - 1], lines[source.line - 2]].some((l) => l && WORKAROUND_MARKER.test(l))
 		)
 			return;
-		out.push({ ...findingFrom(r, measured, { fix }), source, ...(later && { later }) });
+		out.push({
+			...findingFrom(r, measured, { fix }),
+			source,
+			...(later && { later }),
+			...(edit && { edit }),
+		});
 	};
 	return { out, report, starts };
 }

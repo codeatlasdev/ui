@@ -15,6 +15,7 @@ export const CODE_SPECS = {
 				"print the hook envelope of an agent (claude, codex, cursor, gemini, copilot, omp; add -stop for its before-it-stops hook, -start for its session-start hook) and exit 0",
 			baseline:
 				"record the findings the project has now in .codeatlas/check-baseline.json; --emit then lists only new ones",
+			fix: "write the fixes that are safe to make (an icon child moved to its snippet), then report what is left",
 			strict: "exit 2 also for the rules new in 5.3, which only report until 6.0",
 			"profile <name>": PROFILE,
 			"dir <path>": DIR,

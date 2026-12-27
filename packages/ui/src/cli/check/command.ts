@@ -8,6 +8,7 @@ import { BASELINE_FILE, makeBaseline, writeBaseline } from "./baseline.ts";
 import { type Catalog } from "./catalog.ts";
 import { emitChecked } from "./emit-run.ts";
 import { EMIT_TARGETS, emit } from "./emit.ts";
+import { checkAndFix, plural } from "./fix.ts";
 import { agentReport, CHECK_FORMATS, type CheckFormat, jsonReport, textReport } from "./format.ts";
 import { CatalogError } from "./load-catalog.ts";
 import { changedFiles, type Git, projectFiles, runCheck } from "./run.ts";
@@ -32,6 +33,7 @@ export interface CheckArgs {
 	types?: boolean;
 	/** `--strict`: the rules new in 5.3 fail the run too (`later-rules.ts`). */
 	strict?: boolean;
+	/** `--fix` */ fix?: boolean;
 }
 
 /** Everything the command touches outside its arguments, so a test runs it in process. */
@@ -52,8 +54,6 @@ export interface CheckEnv {
 	/** Runs `svelte-check` (`--types`); replaced in tests. */
 	svelteCheck?: SvelteCheck;
 }
-
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 /**
  * `codeatlas-ui check [files...] [--changed] [--format text|json|agent] [--emit <agent>] [--baseline]`. Resolves to
@@ -106,9 +106,11 @@ export async function check(args: CheckArgs, env: CheckEnv): Promise<number> {
 		const config = loadGuardConfig(resolve(cwd, "ui-guard.config.json"), args.profile);
 		audits = config.stopAudit;
 		if (config.off.length) err(offNote(config));
-		result = targets.length
-			? runCheck(targets, env.catalog(), { cwd, ...config, peerProblem: peerChecker(cwd) })
-			: { files: [], findings: [], errors: [] };
+		const check = () =>
+			targets.length
+				? runCheck(targets, env.catalog(), { cwd, ...config, peerProblem: peerChecker(cwd) })
+				: { files: [], findings: [], errors: [] };
+		result = args.fix ? checkAndFix(cwd, check, err) : check();
 		quieted = quietI18n(result, cwd, config.i18nOn);
 		// Before a stop, a changed screen that does not compile is the finding that matters (#2473).
 		const ms = typesTimeout(args);

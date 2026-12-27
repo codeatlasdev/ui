@@ -22,6 +22,10 @@ Also accepts: `Omit<HTMLAnchorAttributes, 'class' \| 'children'>`
 
 Forwards other attributes to `<a>`.
 
-Parts: `ca-navmenu` `ca-navmenu__block` `ca-navmenu__desc` `ca-navmenu__entry` `ca-navmenu__link` `ca-navmenu__list` `ca-navmenu__text` `ca-navmenu__title` `ca-navmenu__trigger`
+Parts: `ca-navmenu` `ca-navmenu__block` `ca-navmenu__desc` `ca-navmenu__entry` `ca-navmenu__label` `ca-navmenu__link` `ca-navmenu__list` `ca-navmenu__text` `ca-navmenu__title` `ca-navmenu__trigger`
+
+Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
+
+- `--ca-label-icon-snap`: `0.28px`, translate of `:is(.ca-btn__label, .ca-tabs-trigger__label, .ca-badge__label):is(:has(> :is(svg, img))`
 
 Data attributes: `data-current`, `data-variant` (`pill`)

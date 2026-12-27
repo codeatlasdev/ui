@@ -1,4 +1,5 @@
 <script lang="ts">
+  import '../Button/label-icon.css';
   import { linkUrl } from '../../utils/safe-url.js';
   import type { Snippet } from 'svelte';
   import { getContext } from 'svelte';

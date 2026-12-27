@@ -1208,12 +1208,12 @@ What `codeatlas-ui lint` and the token lint read in the source: tokens instead o
 - Fix: Pass `label` (with `hideLabel` when it must not show), or bind a `Label` to its `id`.
 - Strength: heuristic · warn · check by static
 
-### `icon-child`: An icon of a button is a snippet, not a child
+### `icon-child`: A control takes its icon in a snippet, centred
 
-- Check: A `Button` with text has no icon or image among its children.
-- Why: Children share one span with no gap, so the icon sits glued to the text or above it.
-- Fix: Move the icon to `{#snippet leading()}` (or `trailing`).
-- Strength: heuristic · warn · check by static
+- Check: No icon among a control's children; beside one line of text an icon is centred within 0.5 px.
+- Why: A child icon sits on the baseline, off the text.
+- Fix: Use `{#snippet leading()}`, `trailing` or `icon` (`check --fix`).
+- Strength: heuristic · error · check by static
 
 ### `unsafe-key`: A list is not keyed by a text that can repeat
 
