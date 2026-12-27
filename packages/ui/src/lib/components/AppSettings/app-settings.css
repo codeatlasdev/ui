@@ -231,24 +231,26 @@
       }
     }
 
+    /* `scroll="page"` (#2211): the host page scrolls, not the settings, so a sticky head or aside inside sticks to
+       the page. `scroll="self"` keeps the base rules, in a host of a fixed height (#3079). */
+    .ca-app-settings--page,
+    .ca-app-settings--page > .ca-app-settings__body { overflow: visible; }
+    .ca-app-settings--page .ca-app-settings__content { overflow-x: visible; overflow-y: visible; --ca-sticky-top: inherit; --ca-aside-air: inherit; }
+    .ca-app-settings--embedded.ca-app-settings--self { block-size: 100%; }
     /* Embedded (#1831): the nav items start on the host page's title edge and the content's first row on
-       the first item. Only the gap on each side of the nav's border is left. The page scrolls, not the settings (#2211),
-       so a sticky head or aside inside sticks to the page. */
-    .ca-app-settings--embedded,
-    .ca-app-settings--embedded > .ca-app-settings__body { overflow: visible; }
-    .ca-app-settings--embedded .ca-app-settings__content { overflow-x: visible; overflow-y: visible; --ca-sticky-top: inherit; --ca-aside-air: inherit; }
+       the first item. Only the gap on each side of the nav's border is left. */
     .ca-app-settings--embedded .ca-app-settings__nav { padding: 0 var(--ca-space-3) 0 0; }
     .ca-app-settings--embedded .ca-app-settings__content { padding: 0 0 0 var(--ca-space-6); }
     /* The nav stays in view while the page scrolls; the hairline is the content's, so it keeps the full height. */
     @media (min-width: 900px) {
-      .ca-app-settings--embedded .ca-app-settings__nav {
+      .ca-app-settings--page .ca-app-settings__nav {
         position: sticky;
         top: calc(var(--ca-sticky-top, 0px) + var(--ca-space-4));
         align-self: start;
         max-block-size: calc(var(--ca-vh) - var(--ca-sticky-top, 0px) - var(--ca-space-8));
         border-right: none;
       }
-      .ca-app-settings--embedded .ca-app-settings__content { border-left: var(--ca-border-width) solid var(--ca-outline-subtle); }
+      .ca-app-settings--page .ca-app-settings__content { border-left: var(--ca-border-width) solid var(--ca-outline-subtle); }
     }
     @media (max-width: 899.98px) {
       .ca-app-settings--embedded .ca-app-settings__nav { padding: 0 0 var(--ca-space-2); }

@@ -95,9 +95,11 @@ describe("opt-in detectors (#2122)", () => {
 		);
 	};
 
-	it("runs painted-over by default, and the others --detectors names", async () => {
-		expect(await ran()).toEqual(["paintedOverInPage"]);
+	// #3079: a person must be able to reach everything on a page.
+	it("runs unreachable-content and painted-over by default, and the others --detectors names", async () => {
+		expect(await ran()).toEqual(["unreachableInPage", "paintedOverInPage"]);
 		expect(await ran(["focus-return", "painted-over"])).toEqual([
+			"unreachableInPage",
 			"paintedOverInPage",
 			"focusReturnInPage",
 		]);

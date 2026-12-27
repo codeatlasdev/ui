@@ -51,9 +51,10 @@ async function judgePage(
 		...(await detectCraft(page, { only: [...CRAFT_DETECTORS] })),
 		...(await measureEmptiness(page)),
 		...(await detectPage(page, { only: visitPageDetectors(o), parts: o.parts })),
-		// `painted-over` runs on every visit: text drawn over text or a button is broken on any page (#2803).
+		// `painted-over` runs on every visit: text drawn over text or a button is broken on any page (#2803), and so is
+		// content no gesture reaches (#3079).
 		...(await detectOptIn(page, {
-			only: ["painted-over", ...(o.detectors ?? []).filter(isPageDetector)],
+			only: ["unreachable-content", "painted-over", ...(o.detectors ?? []).filter(isPageDetector)],
 		})),
 	];
 	const unmeasured = Number(await page.evaluate(unmeasuredInPage));

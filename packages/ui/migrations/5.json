@@ -818,6 +818,17 @@
 			"detect": "<Sparkline\\b",
 			"codemod": "no",
 			"note": "A `Sparkline` fills its own height; it kept room for axis labels it never shows (#2803)."
+		},
+		{
+			"id": "v5-appsettings-scroll",
+			"kind": "behavior",
+			"since": "5.4.0",
+			"changesets": [],
+			"selector": "<AppSettings embedded>",
+			"replacement": "add scroll=\"self\" when the host does not scroll (a fixed-height column, a desktop window)",
+			"detect": "<AppSettings\\b[^>]*\\bembedded\\b",
+			"codemod": "no",
+			"note": "`AppSettings` says who scrolls (`scroll`); `audit` now runs `unreachable-content` by default (#3079)."
 		}
 	]
 }

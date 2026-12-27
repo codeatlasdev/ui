@@ -100,6 +100,15 @@ describe("unreachable-content (#1872)", () => {
 		expect(await found("unreachable-content")).toEqual([]);
 	});
 
+	it("passes a collapsed accordion and a clipped decoration (#3079)", async () => {
+		page(list("overflowY:hidden", "0 5000"));
+		expect(await found("unreachable-content")).toEqual([]);
+		page(
+			`<div data-r="0 0 300 200" data-s="overflowY:hidden" data-h="200 600"><i data-r="0 150 300 450"></i></div>`
+		);
+		expect(await found("unreachable-content")).toEqual([]);
+	});
+
 	it("passes a line clamp, a carousel and a cropped avatar", async () => {
 		page(list("overflowY:hidden;webkitLineClamp:2"));
 		expect(await found("unreachable-content")).toEqual([]);

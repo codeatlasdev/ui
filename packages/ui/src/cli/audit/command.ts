@@ -131,9 +131,10 @@ export async function runAuditCommand(a: AuditArgs, io: AuditCommandIO): Promise
 		);
 		const hint = auditHint(report.routes, cwd);
 		if (hint) stderr(hint);
-		// `painted-over` ran only when named before 5.3, so only then does it fail the run.
+		// `painted-over` and `unreachable-content` ran only when named before, so only then do they fail the run.
 		const later = new Set(LATER_RULES);
-		if (!detectors?.includes("painted-over")) later.add("painted-over");
+		for (const rule of ["painted-over", "unreachable-content"] as const)
+			if (!detectors?.includes(rule)) later.add(rule);
 		if (a.strict) return exitCodeOf(report);
 		const spared = report.findings.filter((f) => later.has(f.rule)).length;
 		if (spared) stderr(laterNote(spared));
