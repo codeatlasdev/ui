@@ -604,6 +604,14 @@ Phone-first defaults: tabs fade their hidden edge, segmented controls never cut 
 - **migrate**: no
 - **Why / notes**: A `Sparkline` fills its own height; it kept room for axis labels it never shows (#2803).
 
+### `v5-icon-child-error`
+
+- **Before** (behavior): an icon among the children of a Button, TabsTrigger or menu item
+- **After**: run codeatlas-ui check --fix to move it to leading, trailing or icon
+- **Since**: 5.4.0
+- **migrate**: no
+- **Why / notes**: `icon-child` is an error: `check` fails on it, and `audit` fails on any icon more than 0.5 px off its line of text (#3077).
+
 ## 4.0.0
 
 Main landmark in AppShellLayout, one selectable opt-out class.

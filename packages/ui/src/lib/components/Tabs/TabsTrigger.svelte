@@ -5,7 +5,6 @@
   import type { HTMLButtonAttributes } from 'svelte/elements';
   import { getTabsContext, idKey } from './tabs-context.js';
   import './tabs-trigger.css';
-  import '../Button/label-icon.css';
   import './tabs-marker.css';
 
   interface Props extends Omit<HTMLButtonAttributes, 'class' | 'children' | 'value' | 'type' | 'role'> {

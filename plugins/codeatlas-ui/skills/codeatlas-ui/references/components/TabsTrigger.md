@@ -19,7 +19,7 @@ Also accepts: `Omit<HTMLButtonAttributes, 'class' \| 'children' \| 'value' \| 't
 
 Forwards other attributes to `<button>`.
 
-Parts: `ca-tabs-trigger` `ca-tabs-trigger__count` `ca-tabs-trigger__icon` `ca-tabs-trigger__label` `ca-tabs-trigger__marker`
+Parts: `ca-tabs-trigger` `ca-tabs-trigger__count` `ca-tabs-trigger__icon` `ca-tabs-trigger__marker`
 
 Variables with a default (set by name on the element or an ancestor; `set on` ones on that element):
 

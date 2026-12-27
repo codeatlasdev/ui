@@ -1210,10 +1210,10 @@ What `codeatlas-ui lint` and the token lint read in the source: tokens instead o
 
 ### `icon-child`: A control takes its icon in a snippet, centred
 
-- Check: No icon among a control's children; icon and label centres differ by 1 px at most.
+- Check: No icon among a control's children; beside one line of text an icon is centred within 0.5 px.
 - Why: A child icon sits on the baseline, off the text.
-- Fix: Use `{#snippet leading()}`, `trailing` or `icon`.
-- Strength: heuristic · warn · check by static
+- Fix: Use `{#snippet leading()}`, `trailing` or `icon` (`check --fix`).
+- Strength: heuristic · error · check by static
 
 ### `unsafe-key`: A list is not keyed by a text that can repeat
 

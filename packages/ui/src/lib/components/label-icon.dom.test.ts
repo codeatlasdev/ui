@@ -26,11 +26,22 @@ function styleOf(cls: string, inner: string) {
 	return getComputedStyle(document.querySelector("span") as HTMLElement);
 }
 
+const TRIMMED = ["ca-btn__label", "ca-tabs-trigger__label", "ca-badge__label"];
+
 describe("an icon in a label", () => {
-	it.each(LABELS)("%s centres a direct svg child on the text", (cls) => {
+	// Pixels are checked in a browser: trimmed text needs the icon on its capitals, the rest centres the line.
+	it.each(LABELS)("%s lays a child icon beside the text", (cls) => {
 		const s = styleOf(cls, "<svg></svg> Back");
-		expect([s.display, s.alignItems]).toEqual(["inline-flex", "center"]);
+		const align = TRIMMED.includes(cls) ? "baseline" : "center";
+		expect([s.display, s.alignItems]).toEqual(["inline-flex", align]);
 	});
+
+	it.each(["<img alt=''> Back", "<span><svg></svg></span> Back", "<i><img alt=''></i> Back"])(
+		"covers %s",
+		(inner) => {
+			expect(styleOf("ca-btn__label", inner).display).toBe("inline-flex");
+		}
+	);
 
 	it("leaves a label with no icon as text", () => {
 		expect(styleOf("ca-btn__label", "Delete <b>3</b> files").display).not.toBe("inline-flex");

@@ -2,7 +2,6 @@
 // green CI red; `--strict` fails on them now.
 export const LATER_RULES: ReadonlySet<string> = new Set([
 	"unnamed-control",
-	"icon-child",
 	"fetch-in-effect",
 	"mutate-in-effect",
 	"menu-item-goto",

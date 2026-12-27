@@ -1,6 +1,5 @@
 <script lang="ts">
   import './button-forced.css';
-  import './label-icon.css';
   import type { Snippet } from 'svelte';
   import type { HTMLAnchorAttributes, HTMLAttributes, HTMLButtonAttributes } from 'svelte/elements';
   import Spinner from '../Spinner/Spinner.svelte';

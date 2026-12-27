@@ -42,25 +42,54 @@ const ICON_SLOTS: Record<string, { before: string; after?: string }> = {
 	DropdownMenuSubTrigger: { before: "icon" },
 };
 
-function checkIconChild(node: Node, name: string, icons: ReadonlySet<string>, report: Report) {
-	const slots = ICON_SLOTS[name];
-	if (!slots) return;
-	const nodes = (node.fragment.nodes as Node[]).filter(
+const WRAPPERS = new Set(["span", "i", "div"]);
+const shown = (node: Node) =>
+	(node.fragment.nodes as Node[]).filter(
 		(c) => c.type !== "Comment" && c.type !== "SnippetBlock" && (c.type !== "Text" || isText(c))
 	);
-	const icon = nodes.findIndex(
-		(c) =>
-			(c.type === "Component" && (icons.has(c.name ?? "") || c.name === "Icon")) ||
-			(c.type === "RegularElement" && (c.name === "svg" || c.name === "img"))
-	);
+
+/** An icon component, an `<svg>` or `<img>`, or a wrapper that holds nothing else. */
+function isIcon(c: Node, icons: ReadonlySet<string>): boolean {
+	if (c.type === "Component") return icons.has(c.name ?? "") || c.name === "Icon";
+	if (c.type !== "RegularElement") return false;
+	if (c.name === "svg" || c.name === "img") return true;
+	const inside = WRAPPERS.has(c.name ?? "") ? shown(c) : [];
+	return inside.length === 1 && isIcon(inside[0], icons);
+}
+
+function checkIconChild(
+	node: Node,
+	name: string,
+	src: string,
+	icons: ReadonlySet<string>,
+	report: Report
+) {
+	const slots = ICON_SLOTS[name];
+	if (!slots) return;
+	const nodes = shown(node);
+	const icon = nodes.findIndex((c) => isIcon(c, icons));
 	const text = nodes.findIndex((c) => c.type === "Text" || c.type === "ExpressionTag");
 	if (icon < 0 || text < 0) return;
 	const slot = icon < text ? slots.before : (slots.after ?? slots.before);
+	const { start, end } = nodes[icon] as unknown as { start: number; end: number };
+	// Moved by `--fix` only when it keeps its side and the slot is free: the rest is a person's call.
+	const taken =
+		(node.attributes as Node[]).some((a) => a.name === slot || a.type === "SpreadAttribute") ||
+		(node.fragment.nodes as Node[]).some(
+			(c) => c.type === "SnippetBlock" && (c.expression as { name?: string }).name === slot
+		) ||
+		nodes.filter((c) => isIcon(c, icons) && nodes.indexOf(c) < text === icon < text).length > 1;
+	const keepsSide = icon < text || slots.after !== undefined;
+	const markup = src.slice(start, end);
 	report(
 		"icon-child",
-		nodes[icon].start,
+		start,
 		`\`<${name}>\` has an icon as a child`,
-		`Move it to \`{#snippet ${slot}()}<${nodes[icon].name} />{/snippet}\`.`
+		`Move it to \`{#snippet ${slot}()}${markup.length > 60 ? "…" : markup}{/snippet}\` (\`check --fix\` does it).`,
+		undefined,
+		taken || !keepsSide
+			? undefined
+			: { start, end, text: `{#snippet ${slot}()}${markup}{/snippet}` }
 	);
 }
 
@@ -101,6 +130,6 @@ export function checkAuthoredMarkup(
 		const component = componentOf(node);
 		if (!component) return;
 		checkControl(node, above, component, report);
-		checkIconChild(node, component.name, icons, report);
+		checkIconChild(node, component.name, src, icons, report);
 	});
 }

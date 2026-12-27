@@ -22,12 +22,13 @@ export const sourceRules: RuleTopic["rules"] = [
 	{
 		id: "icon-child",
 		title: "A control takes its icon in a snippet, centred",
-		check: "No icon among a control's children; icon and label centres differ by 1 px at most.",
+		check:
+			"No icon among a control's children; beside one line of text an icon is centred within 0.5 px.",
 		why: "A child icon sits on the baseline, off the text.",
-		fix: "Use `{#snippet leading()}`, `trailing` or `icon`.",
+		fix: "Use `{#snippet leading()}`, `trailing` or `icon` (`check --fix`).",
 		strength: "heuristic",
 		sources: [],
-		severity: "warn",
+		severity: "error",
 		checkable: "static",
 	},
 	{

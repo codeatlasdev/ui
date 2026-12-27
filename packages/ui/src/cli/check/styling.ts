@@ -4,6 +4,7 @@ import { unstableSelectors } from "../workarounds-selectors.ts";
 import type { Catalog } from "./catalog.ts";
 import { nearest } from "./nearest.ts";
 import { useAt } from "./token-kinds.ts";
+import type { Edit } from "./types.ts";
 
 /** A finding at an offset of the file: the rule id, what was measured and the fix. */
 /** `later`: a finding this minor added to a rule that already failed: it reports and does not (`later-rules.ts`). */
@@ -12,7 +13,8 @@ export type Report = (
 	offset: number,
 	measured: string,
 	fix: string,
-	later?: true
+	later?: true,
+	edit?: Edit
 ) => void;
 
 /**
